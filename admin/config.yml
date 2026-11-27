@@ -1,0 +1,77 @@
+backend:
+  name: git-gateway
+  branch: main
+
+locale: zh_Hans
+publish_mode: simple
+
+media_folder: "uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "site"
+    label: "站点信息"
+    files:
+      - name: "site"
+        label: "基本信息"
+        file: "data/site.json"
+        fields:
+          - { label: "姓名", name: "name", widget: "string" }
+          - { label: "英文名（开屏页显示）", name: "english", widget: "string", required: false }
+          - { label: "定位", name: "tagline", widget: "string", hint: "如：视频剪辑 · 摄影 · 调色" }
+          - { label: "状态标签", name: "status", widget: "string", hint: "如：正在求职 · 可随时到岗" }
+          - { label: "所在城市", name: "city", widget: "string" }
+          - { label: "自我介绍", name: "intro", widget: "text" }
+          - label: "首屏数字"
+            name: "stats"
+            widget: "list"
+            summary: "{{fields.k}} {{fields.v}}"
+            fields:
+              - { label: "数值", name: "k", widget: "string" }
+              - { label: "说明", name: "v", widget: "string" }
+          - { label: "期望岗位", name: "jobTarget", widget: "list", default: [], hint: "每行一个，会显示成标签" }
+          - { label: "到岗时间", name: "availability", widget: "string" }
+          - { label: "简历 PDF", name: "resume", widget: "file", required: false, hint: "上传后，首屏按钮会变成「下载简历」" }
+          - label: "工作经历"
+            name: "experience"
+            widget: "list"
+            summary: "{{fields.company}} · {{fields.period}}"
+            fields:
+              - { label: "时间", name: "period", widget: "string", hint: "如：2022 – 2026" }
+              - { label: "公司", name: "company", widget: "string" }
+              - { label: "职位", name: "role", widget: "string" }
+              - { label: "做了什么", name: "desc", widget: "text" }
+          - { label: "能力标签", name: "skills", widget: "list", default: [] }
+          - { label: "设备清单", name: "gear", widget: "list", default: [] }
+          - { label: "邮箱", name: "email", widget: "string" }
+          - { label: "电话", name: "phone", widget: "string", required: false }
+          - { label: "微信号", name: "wechat", widget: "string", required: false }
+          - { label: "微信二维码", name: "wechatQr", widget: "image", required: false }
+          - { label: "首屏背景视频", name: "heroVideo", widget: "string", required: false }
+          - { label: "首屏背景图", name: "heroPoster", widget: "image", required: false }
+          - { label: "接口地址", name: "apiBase", widget: "hidden", required: false }
+
+  - name: "works"
+    label: "作品"
+    files:
+      - name: "works"
+        label: "作品列表"
+        file: "data/works.json"
+        fields:
+          - label: "作品"
+            name: "works"
+            widget: "list"
+            summary: "{{fields.title}} — {{fields.category}}"
+            fields:
+              - { label: "作品名", name: "title", widget: "string" }
+              - { label: "客户 / 项目方", name: "client", widget: "string", required: false }
+              - { label: "你的角色", name: "role", widget: "string", hint: "如：摄影 / 剪辑 / 调色，写具体做了什么" }
+              - { label: "年份", name: "year", widget: "string" }
+              - { label: "分类", name: "category", widget: "string", hint: "改了分类，网站上的筛选按钮会自动跟着变" }
+              - { label: "封面图", name: "poster", widget: "image", required: false, hint: "横屏 1920×1080，建议 300KB 以内" }
+              - { label: "B 站 BV 号", name: "bilibili", widget: "string", required: false, hint: "填了就用 B 站播放器，优先于下面的视频地址" }
+              - { label: "视频地址", name: "video", widget: "string", required: false }
+              - { label: "预览小片", name: "preview", widget: "string", required: false, hint: "8–15 秒静音 mp4，鼠标悬停时播放" }
+              - { label: "原片网盘链接", name: "download", widget: "string", required: false }
+              - { label: "项目说明", name: "desc", widget: "text", required: false }
+              - { label: "竖屏项目", name: "vertical", widget: "boolean", default: false, required: false }

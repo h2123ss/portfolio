@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>作品集 · 视频拍摄剪辑</title>
+  <meta name="description" content="视频拍摄、剪辑、调色作品集。商业宣传片、短视频内容、品牌定制短剧。" />
+  <meta property="og:title" content="作品集 · 视频拍摄剪辑" />
+  <meta property="og:description" content="商业宣传片、短视频内容、品牌定制短剧。" />
+  <meta property="og:type" content="website" />
+
+  <!-- 字体改用系统字体栈：Google Fonts 在国内会阻塞首屏渲染，易导致白屏 -->
+
+  <!-- Three.js r169 ES Module Import Map -->
+  <!-- Three.js 走相对路径直接引入，不依赖 importmap（兼容旧版 iOS Safari） -->
+
+  <style>
+    /* ============================================================
+       1. DESIGN TOKENS: DEEP OBSIDIAN DARKROOM (#050507)
+       ============================================================ */
+    :root {
+      --bg: #050507;
+      --bg-elevated: #0E0E12;
+      --bg-card: #0A0A0E;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-soft: rgba(255, 255, 255, 0.05);
+      --border-strong: rgba(255, 255, 255, 0.20);
+
+      --text-primary: #F4F4F6;
+      --text-body: #B4B5C0;
+      --text-muted: #8A8A94;
+      --text-faint: #585862;
+
+      --accent: #D4A373;
+      --accent-cyan: #1BE7FF;
+      --accent-cobalt: #2C5AFF;
+
+      /* Precision Dark Frosted Glass Tokens */
+      --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --glass-hi: rgba(255, 255, 255, 0.20);
+      --glass-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+
+      --max-w: 1320px;
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      color-scheme: dark;
+    }
+
+    /* ============================================================
+       2. RESET & BASE TYPOGRAPHY
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    ul { list-style: none; }
+    img, video, canvas { display: block; max-width: 100%; }
+
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 clamp(18px, 4vw, 44px);
+    }
+
+    .dark-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid var(--glass-border);
+      box-shadow: inset 0 1px 0 var(--glass-hi), var(--glass-shadow);
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .dark-glass {
+        background: rgba(16, 16, 22, 0.94);
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #050507; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 999px; }
+
+    /* ============================================================
+       3. TOP SCROLL PROGRESS & FLOATING DARK FROSTED PILL NAVBAR
+       ============================================================ */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      z-index: 95;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    #scrollProgress {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent));
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      will-change: transform;
+    }
+
+    .nav-shell {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 0;
+      right: 0;
+      z-index: 80;
+      padding: 0 clamp(14px, 3vw, 32px);
+      pointer-events: none;
+    }
+    .nav-pill {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 10px 14px 10px 22px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      pointer-events: auto;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nav-brand__name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .nav-brand__role {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 2vw, 26px);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(14px, 2vw, 28px);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .nav-links a {
+      padding: 4px 2px;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+
+    .nav-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+    .nav-replay {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.2s var(--ease-expo);
+    }
+    .nav-replay:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .nav-replay:active { transform: scale(0.96); }
+    .nav-replay__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(212, 163, 115, 0.65);
+    }
+
+    /* ============================================================
+       4. OPENING PRELOADER HUD OVERLAY
+       ============================================================ */
+    #loaderOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.65s var(--ease-expo);
+    }
+    #loaderHud {
+      margin-top: clamp(180px, 25vh, 235px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      transition: opacity 0.55s var(--ease-expo), transform 0.55s var(--ease-expo);
+    }
+    .loader-row {
+      width: min(280px, 76vw);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    #loaderPercent {
+      color: var(--text-primary);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .loader-bar-track {
+      width: min(280px, 76vw);
+      height: 1.5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+    }
+    #loaderBar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-cyan), #F4F4F6, var(--accent));
+      border-radius: 999px;
+    }
+    .loader-skip {
+      position: fixed;
+      bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      right: clamp(18px, 3vw, 36px);
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      color: var(--text-faint);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+    .loader-skip:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    /* ============================================================
+       5. HERO SECTION: DEEP OBSIDIAN #050507 + 3D CRYSTAL CLUSTER
+       ============================================================ */
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background-color: #050507;
+      background-image:
+        radial-gradient(44% 40% at 96% 4%, rgba(16, 48, 66, 0.14), transparent 70%),
+        radial-gradient(40% 38% at 4% 94%, rgba(30, 22, 58, 0.14), transparent 72%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #webglStage {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+    }
+    #heroCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .webgl-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .webgl-fallback.is-active { display: flex; }
+    .webgl-fallback__orb {
+      width: min(320px, 60vw);
+      height: min(320px, 60vw);
+      border-radius: 36%;
+      background: radial-gradient(circle at 35% 30%, rgba(244, 248, 255, 0.45), rgba(53, 232, 255, 0.18) 42%, rgba(255, 179, 92, 0.12) 70%, transparent 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(26px);
+      box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(8px);
+      transition:
+        opacity 0.95s var(--ease-expo),
+        transform 0.95s var(--ease-expo),
+        filter 0.95s var(--ease-expo);
+    }
+    body.hero-ready .hero-reveal {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .hero-content-wrap {
+      position: relative;
+      z-index: 25;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding-top: clamp(92px, 11.5vh, 128px);
+      padding-bottom: 12px;
+      pointer-events: none;
+    }
+    .hero-copy {
+      max-width: 520px;
+      width: 100%;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+    }
+    .status-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 0 rgba(212, 163, 115, 0.55);
+      animation: statusPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes statusPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 163, 115, 0.55); }
+      55% { box-shadow: 0 0 0 7px rgba(212, 163, 115, 0); }
+    }
+
+    .hero-eyebrow {
+      margin-top: 22px;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .hero-title {
+      margin-top: 10px;
+      font-size: clamp(2.85rem, 6.2vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+    .hero-intro {
+      margin-top: 18px;
+      font-size: clamp(0.92rem, 1.12vw, 0.99rem);
+      color: var(--text-body);
+      line-height: 1.85;
+      max-width: 475px;
+    }
+
+    .hero-cta {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      padding: 0 26px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      transition: transform 0.25s var(--ease-expo), background 0.25s ease, border-color 0.25s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: #F4F4F6;
+      color: #050507;
+      box-shadow: 0 10px 28px rgba(244, 244, 246, 0.14);
+    }
+    .btn-primary:hover { background: #FFFFFF; }
+    .btn-secondary {
+      color: var(--text-primary);
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+
+    .hero-stats {
+      margin-top: 34px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      max-width: 440px;
+    }
+    .hero-stats li + li {
+      border-left: 1px solid var(--border);
+      padding-left: 16px;
+    }
+    .hero-stats b {
+      display: block;
+      font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .hero-stats span {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-hud-right {
+      position: absolute;
+      right: clamp(14px, 2.2vw, 34px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 24;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      pointer-events: none;
+    }
+    .hero-hud-right__line {
+      width: 1px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .hero-hud-right__text {
+      writing-mode: vertical-rl;
+      font-size: 10px;
+      letter-spacing: 0.28em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+
+    /* Bottom WebGL Fluted-Glass Lenticular Wordmark */
+    .raster-wrap {
+      position: relative;
+      z-index: 26;
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 4px clamp(12px, 3vw, 34px) clamp(14px, 2.4vh, 24px);
+    }
+    .raster-hint {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 4px;
+      font-size: 10px;
+      letter-spacing: 0.24em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+    }
+    #gratingStage {
+      position: relative;
+      width: 100%;
+      height: clamp(66px, 11.2vw, 152px);
+      cursor: default;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    #gratingCanvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ============================================================
+       6. SELECTED CLIENTS STRIP
+       ============================================================ */
+    .clients-bar {
+      border-bottom: 1px solid var(--border);
+      background: #07070a;
+    }
+    .clients-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px 32px;
+      padding-top: 32px;
+      padding-bottom: 32px;
+    }
+    .clients-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .clients-label__line {
+      width: 24px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .clients-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px clamp(20px, 3vw, 40px);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.10em;
+      color: rgba(244, 244, 246, 0.62);
+    }
+    .clients-list li { transition: color 0.22s ease; }
+    .clients-list li:hover { color: var(--text-primary); }
+    .clients-en {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-faint);
+      margin-right: 6px;
+      letter-spacing: 0.14em;
+    }
+
+    /* ============================================================
+       7. SECTIONS & SELECTED WORKS (PARTITIONED 16:9 & 9:16 GRIDS)
+       ============================================================ */
+    .section {
+      padding: clamp(74px, 9vw, 124px) 0;
+    }
+    .section--bordered {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.26em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .section-desc {
+      margin-top: 10px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 560px;
+    }
+
+    .works-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      transition: all 0.22s var(--ease-expo);
+    }
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .filter-btn.is-active {
+      background: #F4F4F6;
+      color: #050507;
+      border-color: #F4F4F6;
+    }
+
+    /* ---------- 分类精选 ---------- */
+    .featured { display: block; }
+    .fgroup { margin-bottom: 58px; }
+    .fgroup:last-child { margin-bottom: 0; }
+    .fhead {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .fhead h3 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .fhead .fcount {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--text-faint);
+      font-weight: 400;
+    }
+    .fmore {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--text-secondary);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      padding: 6px 0;
+      transition: color 0.25s ease, transform 0.25s ease;
+      white-space: nowrap;
+    }
+    .fmore:hover { color: var(--accent); transform: translateX(3px); }
+    .fgrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .works-all-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .back-btn {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    .back-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .works-all-title { font-size: 15px; color: var(--text-primary); letter-spacing: 0.02em; }
+
+    @media (max-width: 1024px) {
+      .fgrid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .fgrid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .fgroup { margin-bottom: 42px; }
+      .fhead h3 { font-size: 15px; }
+    }
+
+    .work-group { margin-bottom: 64px; }
+    .work-group:last-child { margin-bottom: 0; }
+    .work-group.is-hidden { display: none; }
+
+    .group-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .group-bar__title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .group-bar__dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+    }
+    .group-bar__dot--warm { background: var(--accent); }
+    .group-bar__spec {
+      font-size: 11px;
+      letter-spacing: 0.20em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+
+    .grid-landscape {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(20px, 2.5vw, 32px);
+    }
+    .grid-vertical {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 24px);
+    }
+
+    .works-empty {
+      padding: 48px 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Sleek Darkroom Cinema Card (Supports Real Poster + Preview Video + Slate Fallback) */
+    .work-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      outline: none;
+    }
+    .work-card__frame {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      background: linear-gradient(155deg, #101116 0%, #09090d 62%, #060608 100%);
+      border: 1px solid var(--border);
+      transition: border-color 0.35s ease, transform 0.45s var(--ease-expo), box-shadow 0.45s var(--ease-expo);
+    }
+    .work-card__frame--wide { aspect-ratio: 16 / 9; }
+    .work-card__frame--tall { aspect-ratio: 9 / 16; }
+
+    .work-card:hover .work-card__frame,
+    .work-card:focus-visible .work-card__frame {
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+
+    .work-card__poster,
+    .work-card__preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.65s var(--ease-expo), opacity 0.35s ease;
+    }
+    .work-card__poster { z-index: 1; }
+    .work-card:hover .work-card__poster { transform: scale(1.045); }
+    .work-card__preview { z-index: 2; opacity: 0; }
+    .work-card.is-playing-preview .work-card__preview { opacity: 1; }
+
+    .work-card__scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(5, 5, 7, 0.46) 0%, rgba(5, 5, 7, 0.08) 42%, rgba(5, 5, 7, 0.56) 100%);
+      pointer-events: none;
+    }
+
+    .work-card__grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    .work-card__spot {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.09), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .work-card:hover .work-card__spot { opacity: 1; }
+
+    .tick {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: rgba(255, 255, 255, 0.24);
+      border-style: solid;
+      border-width: 0;
+      pointer-events: none;
+      z-index: 4;
+      transition: border-color 0.3s ease;
+    }
+    .work-card:hover .tick { border-color: var(--accent); }
+    .tick--tl { top: 14px; left: 14px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .tick--tr { top: 14px; right: 14px; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .tick--bl { bottom: 14px; left: 14px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .tick--br { bottom: 14px; right: 14px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    .work-card__top {
+      position: absolute;
+      top: 16px; left: 20px; right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      z-index: 4;
+    }
+    .work-card__idx {
+      font-weight: 600;
+      color: var(--text-primary);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+    }
+    .work-card__aspect {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(5, 5, 7, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text-body);
+      font-size: 10px;
+    }
+
+    .work-card__center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 22px;
+      z-index: 3;
+      transition: transform 0.45s var(--ease-expo);
+    }
+    .work-card:hover .work-card__center { transform: scale(1.03); }
+    .work-card__client-tag {
+      font-size: 10.5px;
+      letter-spacing: 0.24em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+    .work-card__slate-title {
+      margin-top: 8px;
+      font-size: clamp(0.95rem, 1.3vw, 1.14rem);
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+    .work-card__rule {
+      margin-top: 12px;
+      width: 26px;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.16);
+      transition: width 0.4s var(--ease-expo), background 0.3s ease;
+    }
+    .work-card:hover .work-card__rule {
+      width: 50px;
+      background: var(--accent);
+    }
+
+    .work-card__bottom {
+      position: absolute;
+      bottom: 15px; left: 20px; right: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: rgba(244, 244, 246, 0.62);
+      z-index: 4;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .work-card__play-wrap {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(5, 5, 7, 0.34);
+      opacity: 0;
+      transition: opacity 0.32s ease;
+      z-index: 5;
+    }
+    .work-card:hover .work-card__play-wrap { opacity: 1; }
+    .work-card.is-playing-preview:hover .work-card__play-wrap { opacity: 0; }
+    .work-card__play-pill {
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--text-primary);
+      transform: scale(0.90);
+      transition: transform 0.35s var(--ease-expo);
+    }
+    .work-card:hover .work-card__play-pill { transform: scale(1); }
+
+    .work-card__meta {
+      margin-top: 14px;
+      padding: 0 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+    }
+    .work-card__name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .work-card__role {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .work-card__sub {
+      margin-top: 4px;
+      padding: 0 2px;
+      font-size: 12.5px;
+      color: var(--text-faint);
+    }
+
+    /* ============================================================
+       8. ABOUT & EDITORIAL EXPERIENCE TIMELINE
+       ============================================================ */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(40px, 6vw, 84px);
+      align-items: start;
+    }
+    .sub-heading {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .tag-block { margin-top: 30px; }
+    .tag-block.is-hidden { display: none; }
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tag-item {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+    }
+    .tag-item--highlight {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .timeline {
+      border-top: 1px solid var(--border);
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 162px 1fr;
+      gap: 10px 28px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .timeline-period {
+      font-size: 12px;
+      color: var(--text-faint);
+      padding-top: 3px;
+    }
+    .timeline-company {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .timeline-role {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .timeline-desc {
+      margin-top: 10px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    /* ============================================================
+       9. PRIVACY-SAFE CONTACT SECTION & FOOTER
+       ============================================================ */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: clamp(36px, 6vw, 84px);
+      align-items: start;
+    }
+    .contact-cards {
+      display: grid;
+      gap: 14px;
+    }
+    .contact-card {
+      width: 100%;
+      padding: 20px 22px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      transition: border-color 0.25s ease, transform 0.25s var(--ease-expo);
+    }
+    button.contact-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+    .contact-card__label {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.22em;
+      color: var(--text-faint);
+      text-transform: uppercase;
+    }
+    .contact-card__val {
+      display: block;
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-all;
+    }
+    .contact-card__btn {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease, color 0.2s ease;
+    }
+    button.contact-card:hover .contact-card__btn {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .qr-card {
+      margin-top: 4px;
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .qr-card img {
+      width: 112px;
+      height: 112px;
+      border-radius: 10px;
+      background: #ffffff;
+      padding: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .qr-card__title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .qr-card__hint {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 calc(36px + env(safe-area-inset-bottom, 0px));
+      font-size: 12.5px;
+      color: var(--text-faint);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .footer-replay {
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: color 0.2s ease;
+    }
+    .footer-replay:hover { color: var(--text-primary); }
+
+    /* ============================================================
+       10. DARK FROSTED-GLASS LIGHTBOX MODAL PLAYER & TOAST
+       ============================================================ */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 40px);
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+    }
+    .modal.is-open { display: flex; }
+    .modal.is-visible { opacity: 1; }
+    .modal-close {
+      position: fixed;
+      top: calc(20px + env(safe-area-inset-top, 0px));
+      right: 22px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      transition: transform 0.25s var(--ease-expo);
+      z-index: 5;
+    }
+    .modal-close:hover { transform: rotate(90deg); }
+    .modal-dialog {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .modal-dialog::-webkit-scrollbar { display: none; }
+    .modal-stage {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-lg);
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .modal-stage--wide { aspect-ratio: 16 / 9; }
+    .modal-stage--tall {
+      aspect-ratio: 9 / 16;
+      width: min(410px, 72vh, 88vw);
+      margin: 0 auto;
+    }
+    .modal-stage iframe,
+    .modal-stage video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+    .modal-placeholder {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(155deg, #111218 0%, #09090d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+    }
+    .modal-info {
+      margin-top: 16px;
+      padding: 22px 26px;
+      border-radius: var(--radius-lg);
+    }
+    .modal-info__head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .modal-info__title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .modal-info__meta {
+      font-size: 12px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+    .modal-info__desc {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--text-body);
+      line-height: 1.8;
+    }
+    .modal-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 16px;
+      padding: 9px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      transition: background 0.2s ease, transform 0.2s var(--ease-expo);
+    }
+    .modal-dl:hover {
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 130;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: opacity 0.28s ease, transform 0.32s var(--ease-expo);
+    }
+    #toast.is-shown {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.78s var(--ease-expo), transform 0.78s var(--ease-expo);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       11. RESPONSIVE ADAPTATIONS (TABLET & MOBILE)
+       ============================================================ */
+    @media (max-width: 1040px) {
+      .hero-hud-right { display: none; }
+      .hero-content-wrap {
+        align-items: flex-end;
+        padding-top: 325px;
+      }
+      .hero-copy { max-width: 600px; }
+      .grid-vertical { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .about-grid,
+      .contact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-brand__role,
+      .nav-divider { display: none; }
+      .nav-pill { padding: 8px 10px 8px 16px; }
+      .nav-links { gap: 14px; font-size: 12.5px; }
+      .nav-replay { padding: 6px 12px; font-size: 11.5px; }
+      .grid-landscape { grid-template-columns: 1fr; }
+      .timeline-row { grid-template-columns: 1fr; gap: 6px; }
+      .hero-content-wrap { padding-top: 295px; }
+      .raster-hint__right { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .nav-links { display: flex; gap: 11px; font-size: 12px; }
+      .nav-pill { padding: 7px 10px 7px 14px; }
+      .hero-stats { gap: 10px; }
+      .hero-stats li + li { padding-left: 10px; }
+      .btn { flex: 1 1 140px; padding: 0 18px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hero-reveal, .reveal-item {
+        transition: opacity 0.35s ease !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      .status-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Event-Driven Scroll Progress Hairline -->
+  <div class="progress-track" aria-hidden="true">
+    <div id="scrollProgress"></div>
+  </div>
+
+  <!-- ============================================================
+       FLOATING DARK FROSTED-GLASS PILL NAVBAR
+       ============================================================ -->
+  <header class="nav-shell hero-reveal" style="transition-delay: 100ms;">
+    <div class="nav-pill dark-glass">
+      <a href="#top" class="nav-brand">
+        <span id="navName" class="nav-brand__name">周生辉</span>
+        <span id="navSub" class="nav-brand__role">视频剪辑 · 编导 · AI 内容生产</span>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links" aria-label="主导航">
+          <a href="#works">作品</a>
+          <a href="#about">关于</a>
+          <a href="#contact">联系</a>
+        </nav>
+
+        <span class="nav-divider" aria-hidden="true"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       OPENING PRELOADER HUD OVERLAY
+       ============================================================ -->
+  <div id="loaderOverlay" aria-live="polite" title="点击或按 ESC 跳过开屏">
+    <div id="loaderHud">
+      <div class="loader-row mono">
+        <span id="loaderEn">ZHOU SHENGHUI · LOADING</span>
+        <span id="loaderPercent">000</span>
+      </div>
+      <div class="loader-bar-track">
+        <div id="loaderBar"></div>
+      </div>
+    </div>
+    <button id="skipIntroBtn" type="button" class="loader-skip mono">SKIP · ESC</button>
+  </div>
+
+  <!-- ============================================================
+       HERO: DEEP OBSIDIAN #050507 + 3D DICHROIC PRISM CLUSTER
+       ============================================================ -->
+  <section id="top" class="hero">
+    <div id="webglStage">
+      <canvas id="heroCanvas"></canvas>
+      <div id="webglFallback" class="webgl-fallback" aria-hidden="true">
+        <div class="webgl-fallback__orb"></div>
+      </div>
+    </div>
+
+    <aside class="hero-hud-right hero-reveal" style="transition-delay: 300ms;" aria-hidden="true">
+      <span class="hero-hud-right__line"></span>
+      <span class="hero-hud-right__text mono">2.39:1 SCOPE · T1.4 · 24FPS</span>
+      <span class="hero-hud-right__line"></span>
+    </aside>
+
+    <div class="hero-content-wrap">
+      <div class="container">
+        <div class="hero-copy">
+          <div class="status-pill dark-glass mono hero-reveal" style="transition-delay: 140ms;">
+            <span class="status-dot"></span>
+            <span id="heroStatus">正在求职 · 8 年全流程 · AI 内容生产</span>
+          </div>
+
+          <p class="hero-eyebrow mono hero-reveal" style="transition-delay: 175ms;">DIRECTOR OF PHOTOGRAPHY · EDITOR</p>
+
+          <h1 id="heroName" class="hero-title hero-reveal" style="transition-delay: 210ms;">周生辉</h1>
+
+          <p id="heroIntro" class="hero-intro hero-reveal" style="transition-delay: 320ms;"></p>
+
+          <div class="hero-cta hero-reveal" style="transition-delay: 380ms;">
+            <a href="#works" class="btn btn-primary">
+              <span>精选作品</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a id="ctaSecondary" href="#contact" class="btn btn-secondary dark-glass">联系方式</a>
+          </div>
+
+          <ul id="heroStats" class="hero-stats hero-reveal" style="transition-delay: 440ms;"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Full-Width WebGL Fluted-Glass Lenticular Wordmark -->
+    <div class="raster-wrap hero-reveal" style="transition-delay: 500ms;">
+      <div class="raster-hint mono">
+        <span>HOVER WORDMARK · FLUTED OPTICAL LENS</span>
+        <span class="raster-hint__right">MOVE POINTER TO TILT · CLICK TO PULSE IRIS</span>
+      </div>
+      <div id="gratingStage">
+        <canvas id="gratingCanvas" aria-label="ZHOU SHENGHUI WebGL 柱镜光栅字标"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MAIN PORTFOLIO SECTIONS
+       ============================================================ -->
+  <main>
+    <!-- 1. SELECTED CLIENTS STRIP (Auto-synced from WORKS) -->
+    <section class="clients-bar" aria-label="合作品牌">
+      <div class="container clients-inner">
+        <div class="clients-label mono">
+          <span>SELECTED CLIENTS</span>
+          <span class="clients-label__line"></span>
+          <span>合作品牌</span>
+        </div>
+        <ul id="clientsList" class="clients-list"></ul>
+      </div>
+    </section>
+
+    <!-- 2. SELECTED WORKS (AUTO-SPLIT 16:9 & 9:16 GALLERIES) -->
+    <section id="works" class="section">
+      <div class="container">
+        <div class="works-header reveal-item">
+          <div>
+            <p class="section-eyebrow mono">SELECTED WORKS · 精选作品</p>
+            <h2 class="section-title">精选作品</h2>
+            <p class="section-desc">横屏商业大片与竖屏短剧独立分区陈列，杜绝横竖混排断层，每条清晰标注我在项目中的具体角色。</p>
+          </div>
+          <div id="workFilters" class="filters" role="tablist" aria-label="作品分类筛选"></div>
+        </div>
+
+        <div id="featured" class="featured"></div>
+
+        <div id="worksAllBar" class="works-all-bar" style="display:none;">
+          <button id="backToFeatured" class="back-btn mono" type="button">← 返回分类</button>
+          <span id="worksAllTitle" class="works-all-title"></span>
+        </div>
+
+        <div id="worksEmpty" class="works-empty" style="display: none;">作品整理中，稍后再来看看。</div>
+
+        <div id="groupLandscape" class="work-group">
+          <div class="group-bar">
+            <h3 class="group-bar__title">
+              <span class="group-bar__dot"></span>
+              <span>01 / 16:9 横屏商业大片</span>
+            </h3>
+            <span class="group-bar__spec mono">WIDESCREEN TVC · 2 COLUMNS</span>
+          </div>
+          <div id="gridLandscape" class="grid-landscape"></div>
+        </div>
+
+        <div id="groupVertical" class="work-group">
+          <div class="group-bar">
+            <h3 class="group-bar__title">
+              <span class="group-bar__dot group-bar__dot--warm"></span>
+              <span>02 / 9:16 竖屏短剧与爆款内容</span>
+            </h3>
+            <span class="group-bar__spec mono">SHORT DRAMA &amp; SOCIAL · 4 COLUMNS</span>
+          </div>
+          <div id="gridVertical" class="grid-vertical"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABOUT & EDITORIAL EXPERIENCE TIMELINE -->
+    <section id="about" class="section section--bordered">
+      <div class="container about-grid">
+        <div class="reveal-item">
+          <p class="section-eyebrow mono">ABOUT · 关于我</p>
+          <h2 class="section-title">关于我</h2>
+          <p id="aboutIntro" class="section-desc"></p>
+
+          <div class="tag-block">
+            <h3 class="sub-heading mono">求职意向 · JOB TARGETS</h3>
+            <ul id="jobTarget" class="tags-list"></ul>
+          </div>
+
+          <div class="tag-block">
+            <h3 class="sub-heading mono">核心能力 · CAPABILITIES</h3>
+            <ul id="skills" class="tags-list"></ul>
+          </div>
+
+          <div id="gearBlock" class="tag-block is-hidden">
+            <h3 class="sub-heading mono">设备清单 · GEAR</h3>
+            <ul id="gear" class="tags-list"></ul>
+          </div>
+        </div>
+
+        <div class="reveal-item">
+          <h3 class="sub-heading mono">工作经历 · EXPERIENCE TIMELINE</h3>
+          <div id="experience" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PRIVACY-SAFE CONTACT SECTION -->
+    <section id="contact" class="section section--bordered">
+      <div class="container contact-grid">
+        <div class="reveal-item">
+          <p class="section-eyebrow mono">CONTACT · 联系合作</p>
+          <h2 class="section-title">聊聊机会</h2>
+          <p id="contactDesc" class="section-desc"></p>
+        </div>
+
+        <div id="contactList" class="contact-cards reveal-item"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p id="footName" class="mono">© 2026 周生辉 · ZHOU SHENGHUI</p>
+      <div class="footer-right">
+        <span>建议使用横屏观看商业作品</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       DARK FROSTED-GLASS LIGHTBOX MODAL PLAYER
+       ============================================================ -->
+  <div id="workModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button id="modalCloseBtn" type="button" class="modal-close dark-glass" aria-label="关闭作品详情">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+      </svg>
+    </button>
+
+    <div class="modal-dialog">
+      <div id="modalStage" class="modal-stage modal-stage--wide"></div>
+
+      <div class="modal-info dark-glass">
+        <div class="modal-info__head">
+          <h3 id="modalTitle" class="modal-info__title"></h3>
+          <span id="modalMeta" class="modal-info__meta mono"></span>
+        </div>
+        <p id="modalDesc" class="modal-info__desc"></p>
+        <div id="modalActions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleek Dark Frosted Toast -->
+  <div id="toast" class="dark-glass" role="status" aria-live="polite">已复制到剪贴板</div>
+
+  <!-- Load repository's existing works.js if present (fails silently in standalone preview) -->
+  <script src="./works.js"></script>
+
+  <!-- ============================================================
+       PRODUCTION MODULE:
+       - Seamlessly reads works.js & /data/*.json (or API_BASE)
+       - Full XSS escaping & safeUrl protocol whitelist
+       - 3D Two-Pass Dichroic Prism Cluster + Silky Chiaroscuro Shader
+       - Museum-Grade Motionless-When-Idle WebGL Lenticular Wordmark
+       ============================================================ -->
+  <script type="module">
+    import * as THREE from './vendor/three.module.min.js';
+
+    /* ------------------------------------------------------------
+       0. SECURITY UTILITIES (XSS ESCAPE, URL PROTOCOL GUARD, MASK)
+       ------------------------------------------------------------ */
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      }[c]));
+
+    const safeUrl = (url) => {
+      const raw = String(url ?? '').trim();
+      if (!raw) return '';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(raw)) return raw;
+      return '';
+    };
+
+    const maskDigits = (str) => {
+      const s = String(str ?? '').trim();
+      if (/^\d{11}$/.test(s)) return `${s.slice(0, 3)}****${s.slice(-4)}`;
+      return s;
+    };
+
+    /* ------------------------------------------------------------
+       1. EMBEDDED DEFAULTS + SEAMLESS REPO DATA MERGE
+          Reads global CONFIG / WORKS from ./works.js when deployed,
+          then asynchronously refreshes from ./data/site.json & works.json
+       ------------------------------------------------------------ */
+    const DEFAULT_CONFIG = {
+      apiBase: '',
+      name: '周生辉',
+      english: 'ZHOU SHENGHUI',
+      tagline: '视频剪辑 · 编导 · AI 内容生产',
+      status: '正在求职 · 8 年全流程 · AI 内容生产',
+      city: '山东',
+      intro:
+        '8 年视频全流程经验，深耕短视频、TVC、品牌定制短剧。从策划编导、脚本分镜到现场拍摄、后期调色，一个人跑完整条链路。现在把 AI 嵌进真实生产流程——用大模型做选题与脚本，用图像与视频模型做分镜预演和素材生成，再交回传统剪辑完成成片。',
+      stats: [
+        { k: '8 年', v: '全流程经验' },
+        { k: '3 大', v: '核心领域' },
+        { k: '6+', v: '合作品牌' },
+      ],
+      jobTarget: ['后期制作', '编导', '摄影摄像'],
+      availability: '可随时到岗',
+      resume: '',
+      experience: [
+        {
+          period: '2024.05 – 至今',
+          company: '山东稻田网络科技有限公司',
+          role: '摄影 / 摄像',
+          desc: '负责《徐小米教穿搭》《叮叮·徐小米》等核心账号的短剧编导、全流程拍摄与剪辑；主导《瑞子·徐小米》S 级大场人设宣发；参与品牌短剧《南风知我意》拍摄指导，完成今麦郎定制短剧后期；在账号生产中引入 AI 辅助流程，用 AI 完成选题初筛、脚本扩写与概念镜头生成，压缩单条内容的前期周期。',
+        },
+        {
+          period: '2024.01 – 2024.04',
+          company: '独立 TVC / 短剧 / 信息流项目',
+          role: '摄影 / 摄像（兼编导）',
+          desc: '参与巴奴鲜榨果汁、十七光年果酒、京东好物、华为《大道》数字能源大会等品牌 TVC 的拍摄与编导辅助，负责镜头设计、布光与叙事节奏把控。',
+        },
+        {
+          period: '2022.02 – 2023.12',
+          company: '滕州爱啤士精酿啤酒有限公司',
+          role: '视频剪辑',
+          desc: '负责品宣片、产品短视频、种草视频的编导策划、拍摄与后期；运营抖音、视频号内容；完成直播间搭建、调试与灯光布景。',
+        },
+        {
+          period: '2018.09 – 2022.01',
+          company: '北京奔跑吧贝壳',
+          role: '剪辑师',
+          desc: '负责《遇见柳秘书》《茉莉 Molly》等账号的短剧与种草内容编导拍摄剪辑；承担视频动画制作与团队管理，统筹剪辑拍摄日常产出。',
+        },
+      ],
+      skills: [
+        '编导策划',
+        '脚本分镜',
+        '多场景拍摄',
+        'PR / FCP 剪辑',
+        '达芬奇调色',
+        'AE 包装',
+        'AI 提示词设计',
+        'AI 视频生成',
+        'AI 文案改写',
+        'AI 工作流搭建',
+        'PS / Illustrator',
+        'OBS 直播搭建',
+      ],
+      gear: [],
+      email: ['67555', '2340', '@', 'qq', '.com'].join(''),
+      phone: ['156', '0632', '1201'].join(''),
+      wechat: ['156', '0632', '1201'].join(''),
+      wechatQr: '',
+      heroVideo: '',
+      heroPoster: '',
+    };
+
+    const DEFAULT_WORKS = [
+      {
+        title: '巴奴鲜榨果汁 TVC',
+        client: '巴奴',
+        role: '摄像 / 编导辅助',
+        year: '2024',
+        category: 'TVC',
+        vertical: false,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '负责全流程拍摄与布光，运用微距与定格拍摄展现果汁的多汁质感，贴合巴奴高端健康的品牌定位。',
+      },
+      {
+        title: '华为《大道》数字能源大会 TVC',
+        client: '华为',
+        role: '摄像',
+        year: '2024',
+        category: 'TVC',
+        vertical: false,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '参与大型企业活动官方 TVC 拍摄，配合编导完成镜头设计与专业视觉内容产出。',
+      },
+      {
+        title: '京东好物电商 TVC',
+        client: '京东',
+        role: '摄像 / 编导',
+        year: '2024',
+        category: 'TVC',
+        vertical: false,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '负责电商类 TVC 与产品种草的编导策划与拍摄，按平台传播特性设计视觉内容与镜头逻辑。',
+      },
+      {
+        title: '十七光年果酒 TVC',
+        client: '十七光年',
+        role: '摄像',
+        year: '2024',
+        category: 'TVC',
+        vertical: false,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '参与品牌 TVC 拍摄，负责镜头执行与画面呈现，把控产品质感与叙事节奏。',
+      },
+      {
+        title: '品牌定制短剧《南风知我意》',
+        client: '品牌定制',
+        role: '拍摄指导',
+        year: '2025',
+        category: '短剧',
+        vertical: true,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '担任拍摄指导，参与前期方案研讨，设计镜头调度与光影方案，把控现场拍摄全流程，统一全剧视觉风格。',
+      },
+      {
+        title: '今麦郎定制短剧',
+        client: '今麦郎',
+        role: '后期制作',
+        year: '2025',
+        category: '短剧',
+        vertical: true,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '负责全流程后期：素材筛选、剪辑拼接、节奏把控，配合品牌调性完成调色与包装，让品牌植入自然不突兀。',
+      },
+      {
+        title: '《徐小米教穿搭》账号内容',
+        client: '徐小米',
+        role: '编导 / 摄像 / 剪辑',
+        year: '2026',
+        category: '账号内容',
+        vertical: true,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '独立完成短剧、段子与种草视频的编导策划、脚本撰写、分镜设计，现场拍摄灯光把控，以及后期剪辑调色全流程。',
+      },
+      {
+        title: '《瑞子·徐小米》S 级大场宣发',
+        client: '徐小米',
+        role: '编导 / 摄像',
+        year: '2025',
+        category: '账号内容',
+        vertical: true,
+        poster: '',
+        preview: '',
+        bilibili: '',
+        video: '',
+        download: '',
+        desc: '主导二三代主播 S 级大场人设宣发内容的编导策划与拍摄剪辑，按主播定位设计镜头语言，提升直播流量转化。',
+      },
+    ];
+
+    let SITE_CONFIG = { ...DEFAULT_CONFIG };
+    let WORKS_DATA = [...DEFAULT_WORKS];
+
+    // Pick up global CONFIG / WORKS from ./works.js if loaded
+    try {
+      if (typeof CONFIG !== 'undefined' && CONFIG && typeof CONFIG === 'object') {
+        SITE_CONFIG = { ...DEFAULT_CONFIG, ...CONFIG };
+      }
+      if (typeof WORKS !== 'undefined' && Array.isArray(WORKS) && WORKS.length) {
+        WORKS_DATA = WORKS;
+      }
+    } catch (err) {
+      // Standalone fallback mode
+    }
+
+    const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ------------------------------------------------------------
+       2. DOM REFERENCES & GLOBAL INTERACTION STATE
+       ------------------------------------------------------------ */
+    const heroSection = document.getElementById('top');
+    const loaderOverlay = document.getElementById('loaderOverlay');
+    const loaderHud = document.getElementById('loaderHud');
+    const loaderEnEl = document.getElementById('loaderEn');
+    const loaderPercentEl = document.getElementById('loaderPercent');
+    const loaderBarEl = document.getElementById('loaderBar');
+    const skipIntroBtn = document.getElementById('skipIntroBtn');
+
+    const appState = {
+      phase: 'loading',
+      loaderStart: 0,
+      loaderDuration: 1500,
+      zoomStart: 0,
+      zoomDuration: 950,
+      nx: 0,
+      ny: 0,
+      prevNx: 0,
+      smoothNx: 0,
+      smoothNy: 0,
+      driftVelY: 0,
+      clickNudgeY: 0,
+      sheenPulse: 0,
+      irisPulse: 0,
+      pointerActive: false,
+      isHeroVisible: true,
+    };
+
+    /* ------------------------------------------------------------
+       3. PURE GPU GLSL CHIAROSCURO LIGHT-SILK BACKDROP
+       ------------------------------------------------------------ */
+    function createChiaroscuroLightBackdrop() {
+      const uniforms = {
+        uTime: { value: 0 },
+        uMouse: { value: new THREE.Vector2(0, 0) },
+        uOpacity: { value: 0 },
+      };
+
+      const vertexShader = /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+
+      const fragmentShader = /* glsl */ `
+        precision highp float;
+
+        uniform float uTime;
+        uniform vec2 uMouse;
+        uniform float uOpacity;
+
+        varying vec2 vUv;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(234.34, 435.345));
+          p += dot(p, p + 34.23);
+          return fract(p.x * p.y);
+        }
+
+        void main() {
+          vec2 p = (vUv * 2.0 - 1.0) * vec2(1.42, 1.0);
+          p += uMouse * vec2(-0.09, 0.07);
+
+          float t = uTime * 0.16;
+
+          vec2 q = vec2(
+            sin(p.y * 1.55 + t + cos(p.x * 1.15 - t * 0.65) * 0.72),
+            cos(p.x * 1.35 - t * 0.75 + sin(p.y * 1.28 + t * 0.55) * 0.72)
+          );
+          vec2 r = vec2(
+            sin((p.x + q.x * 0.58) * 1.45 - p.y * 0.75 + t * 0.35),
+            cos((p.y + q.y * 0.58) * 1.35 + p.x * 0.65 - t * 0.40)
+          );
+
+          float waveA = sin(p.x * 1.85 + p.y * 1.15 + r.x * 1.65 - t * 0.35);
+          float waveB = cos(p.x * 1.05 - p.y * 1.75 + r.y * 1.55 + t * 0.28);
+
+          float ridgeA = pow(clamp(1.0 - abs(waveA), 0.0, 1.0), 3.6);
+          float ridgeB = pow(clamp(1.0 - abs(waveB), 0.0, 1.0), 4.8);
+          float softFold = smoothstep(-0.25, 0.95, waveA * 0.55 + waveB * 0.45) * 0.24;
+
+          float beam = exp(-pow(p.y * 1.6 + p.x * 0.52 + q.x * 0.22, 2.0) * 3.8) * 0.32;
+
+          vec3 darkBase = vec3(0.0196, 0.0196, 0.0275);
+          vec3 platinum = vec3(0.92, 0.94, 0.99);
+          vec3 coolSilk = vec3(0.58, 0.68, 0.88);
+          vec3 warmKiss = vec3(0.84, 0.64, 0.45);
+
+          vec3 light = vec3(0.0);
+          light += platinum * (ridgeA * 0.72 + beam * 0.62);
+          light += coolSilk * (ridgeB * 0.48 + softFold);
+          light += warmKiss * (ridgeA * ridgeB * 0.65);
+
+          float dist = length(p * vec2(0.70, 0.94));
+          float vignette = smoothstep(1.08, 0.12, dist);
+          vignette = pow(vignette, 1.45);
+
+          float grain = (hash21(gl_FragCoord.xy + fract(uTime) * 10.0) - 0.5) * 0.035;
+          vec3 finalCol = darkBase + (light + grain * clamp(length(light), 0.0, 1.0)) * vignette * uOpacity;
+
+          gl_FragColor = vec4(finalCol, 1.0);
+        }
+      `;
+
+      const material = new THREE.ShaderMaterial({
+        uniforms,
+        vertexShader,
+        fragmentShader,
+        depthWrite: false,
+      });
+
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.8), material);
+      return { mesh, material, uniforms };
+    }
+
+    /* ------------------------------------------------------------
+       4. ARCHITECTURAL CHAMFERED OPTICAL PRISM BAR GEOMETRY
+          Mathematically zero-clipping staggered-Z 6-prism cluster
+       ------------------------------------------------------------ */
+    function createSculpturalPrismBarGeometry() {
+      const shape = new THREE.Shape();
+      shape.moveTo(-0.39, -0.11);
+      shape.lineTo(0.39, -0.11);
+      shape.lineTo(0.39, 0.11);
+      shape.lineTo(-0.39, 0.11);
+      shape.closePath();
+
+      const rawGeo = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.22,
+        bevelEnabled: true,
+        bevelThickness: 0.07,
+        bevelSize: 0.07,
+        bevelSegments: 1,
+        curveSegments: 1,
+      });
+
+      rawGeo.center();
+      const flatGeo = rawGeo.toNonIndexed();
+      rawGeo.dispose();
+      flatGeo.computeVertexNormals();
+      return flatGeo;
+    }
+
+    /* ------------------------------------------------------------
+       5. HIGH-CONTRAST STUDIO-SOFTBOX DICHROIC PRISM SHADER
+       ------------------------------------------------------------ */
+    function createDichroicCrystalMaterial(sharedUniforms, bladePhase) {
+      const vertexShader = /* glsl */ `
+        varying vec3 vWorldNormal;
+        varying vec3 vViewNormal;
+        varying vec3 vLocalNormal;
+        varying vec3 vLocalPos;
+        varying vec3 vViewDir;
+
+        void main() {
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vLocalPos = position;
+          vLocalNormal = normalize(normal);
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vViewNormal = normalize(normalMatrix * normal);
+          vViewDir = normalize(cameraPosition - worldPos.xyz);
+          gl_Position = projectionMatrix * viewMatrix * worldPos;
+        }
+      `;
+
+      const fragmentShader = /* glsl */ `
+        precision highp float;
+
+        uniform sampler2D tBackplate;
+        uniform vec2 uResolution;
+        uniform vec2 uMouse;
+        uniform float uPulse;
+        uniform float uBladePhase;
+
+        varying vec3 vWorldNormal;
+        varying vec3 vViewNormal;
+        varying vec3 vLocalNormal;
+        varying vec3 vLocalPos;
+        varying vec3 vViewDir;
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(234.34, 435.345));
+          p += dot(p, p + 34.23);
+          return fract(p.x * p.y);
+        }
+
+        vec3 dichroicSpectrum(float t) {
+          vec3 a = vec3(0.44, 0.36, 0.58);
+          vec3 b = vec3(0.48, 0.46, 0.44);
+          vec3 c = vec3(1.00, 1.00, 1.00);
+          vec3 d = vec3(0.08, 0.35, 0.64);
+          return clamp(a + b * cos(6.28318 * (c * t + d)), 0.0, 1.0);
+        }
+
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(vViewDir);
+          vec3 Nv = normalize(vViewNormal);
+          vec3 Nl = normalize(vLocalNormal);
+
+          float NdotV = clamp(abs(dot(N, V)), 0.0, 1.0);
+          float fresnel = pow(1.0 - NdotV, 2.5);
+
+          vec2 screenUV = gl_FragCoord.xy / max(uResolution, vec2(1.0));
+          vec2 refractShift = -Nv.xy * (0.056 + 0.028 * (1.0 - NdotV));
+          vec2 disp = Nv.xy * 0.013;
+
+          float rBack = texture2D(tBackplate, clamp(screenUV + refractShift + disp, 0.002, 0.998)).r;
+          float gBack = texture2D(tBackplate, clamp(screenUV + refractShift,        0.002, 0.998)).g;
+          float bBack = texture2D(tBackplate, clamp(screenUV + refractShift - disp, 0.002, 0.998)).b;
+          vec3 refracted = vec3(rBack, gBack, bBack);
+
+          vec3 obsidianCore = vec3(0.012, 0.014, 0.026);
+          vec3 col = mix(obsidianCore, refracted * vec3(1.05, 1.10, 1.24), 0.54 + 0.22 * NdotV);
+
+          vec3 R = reflect(-V, N);
+
+          vec3 Lkey  = normalize(vec3(-0.55 + uMouse.x * 0.25,  0.76 - uMouse.y * 0.20, 0.52));
+          vec3 Lcyan = normalize(vec3( 0.86 - uMouse.x * 0.22, -0.18 + uMouse.y * 0.18, 0.46));
+          vec3 Lorch = normalize(vec3(-0.78, -0.42, 0.45));
+
+          float stripKey  = smoothstep(0.42, 0.94, dot(R, Lkey));
+          float stripCyan = smoothstep(0.38, 0.90, dot(R, Lcyan));
+          float stripOrch = smoothstep(0.40, 0.92, dot(R, Lorch));
+
+          float faceGrad = dot(vLocalPos, vec3(1.25, 0.85, 0.65));
+          float opd = NdotV * 1.10 + dot(R, Lkey) * 0.52 + faceGrad * 0.48 + uBladePhase;
+          vec3 irid = dichroicSpectrum(opd);
+
+          float coat = (0.16 + 0.84 * fresnel) * (0.28 + 0.95 * stripKey + 0.45 * stripOrch);
+          col += irid * coat * (0.88 + uPulse * 0.28);
+
+          vec3 cyanLobe = mix(vec3(0.10, 0.30, 0.98), vec3(0.08, 0.90, 1.00), stripCyan);
+          col += cyanLobe * stripCyan * (0.42 + 0.48 * fresnel);
+
+          float endCapMask = smoothstep(0.45, 0.92, abs(Nl.x)) * (1.0 - NdotV * 0.55);
+          float rubySwitch = smoothstep(0.15, 0.85, sin(uBladePhase * 6.2831 + 0.6));
+          vec3 rubyGlow = vec3(0.92, 0.08, 0.16) * endCapMask * (0.22 + 0.78 * rubySwitch);
+          col += rubyGlow * 0.95;
+
+          float spec1 = pow(max(dot(R, Lkey), 0.0), 34.0);
+          float spec2 = pow(max(dot(R, Lcyan), 0.0), 26.0);
+          col += vec3(0.96, 0.98, 1.00) * spec1 * 0.92;
+          col += vec3(0.45, 0.92, 1.00) * spec2 * 0.55;
+
+          float edge = length(dFdx(N)) + length(dFdy(N));
+          float ridge = smoothstep(0.08, 0.42, edge);
+          vec3 ridgeTint = mix(vec3(0.68, 0.90, 1.00), vec3(1.00, 0.86, 0.96), fresnel);
+          col += ridgeTint * ridge * (0.64 + uPulse * 0.30);
+
+          col += mix(vec3(0.20, 0.56, 1.00), vec3(0.95, 0.96, 1.00), stripKey) * pow(1.0 - NdotV, 4.4) * 0.68;
+
+          float grain = (hash21(gl_FragCoord.xy) - 0.5) * 0.038;
+          col += grain * (0.30 + 0.70 * clamp(length(col), 0.0, 1.0));
+
+          col = col / (1.0 + col * 0.20);
+          col = pow(max(col, vec3(0.0)), vec3(0.96));
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          tBackplate: sharedUniforms.tBackplate,
+          uResolution: sharedUniforms.uResolution,
+          uMouse: sharedUniforms.uMouse,
+          uPulse: sharedUniforms.uPulse,
+          uBladePhase: { value: bladePhase },
+        },
+        vertexShader,
+        fragmentShader,
+        side: THREE.FrontSide,
+      });
+    }
+
+    /* ------------------------------------------------------------
+       6. THREE.JS r169 TWO-PASS SCULPTURAL CRYSTAL APERTURE CLUSTER
+       ------------------------------------------------------------ */
+    let webgl = null;
+
+    function initHeroWebGL() {
+      const canvas = document.getElementById('heroCanvas');
+      const stage = document.getElementById('webglStage');
+      const fallback = document.getElementById('webglFallback');
+      if (!canvas || !stage) return null;
+
+      try {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(2, stage.clientWidth);
+        const h = Math.max(2, stage.clientHeight);
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+        renderer.setClearColor(0x050507, 1);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(w, h, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+        camera.position.set(0, 0, 6.7);
+
+        const bgRT = new THREE.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), {
+          minFilter: THREE.LinearFilter,
+          magFilter: THREE.LinearFilter,
+          format: THREE.RGBAFormat,
+        });
+
+        const backdrop = createChiaroscuroLightBackdrop();
+        const backdropPlane = backdrop.mesh;
+        const backdropUniforms = backdrop.uniforms;
+        backdropPlane.position.set(0, 0, -2.35);
+        scene.add(backdropPlane);
+
+        const sharedUniforms = {
+          tBackplate: { value: bgRT.texture },
+          uResolution: { value: new THREE.Vector2(Math.round(w * dpr), Math.round(h * dpr)) },
+          uMouse: { value: new THREE.Vector2(0, 0) },
+          uPulse: { value: 0 },
+        };
+
+        const irisGroup = new THREE.Group();
+        const prismGeo = createSculpturalPrismBarGeometry();
+        const bladeSpecs = [
+          { angle: 0.15, radius: 0.90, z:  0.32, rx:  0.52, ry:  0.38, rz: 0.34, phase: 0.08 },
+          { angle: 1.20, radius: 0.92, z: -0.32, rx: -0.44, ry:  0.54, rz: 0.62, phase: 0.25 },
+          { angle: 2.25, radius: 0.90, z:  0.32, rx:  0.62, ry: -0.35, rz: 0.26, phase: 0.44 },
+          { angle: 3.30, radius: 0.92, z: -0.32, rx: -0.58, ry: -0.46, rz: 0.55, phase: 0.62 },
+          { angle: 4.35, radius: 0.90, z:  0.32, rx:  0.38, ry:  0.62, rz: 0.42, phase: 0.78 },
+          { angle: 5.40, radius: 0.92, z: -0.32, rx: -0.36, ry: -0.52, rz: 0.28, phase: 0.93 },
+        ];
+        const blades = [];
+
+        bladeSpecs.forEach((spec) => {
+          const mat = createDichroicCrystalMaterial(sharedUniforms, spec.phase);
+          const mesh = new THREE.Mesh(prismGeo, mat);
+
+          const pivot = new THREE.Group();
+          pivot.rotation.z = spec.angle;
+
+          mesh.position.set(spec.radius, 0, spec.z);
+          mesh.rotation.set(spec.rx, spec.ry, spec.rz);
+          pivot.add(mesh);
+          irisGroup.add(pivot);
+
+          blades.push({
+            pivot,
+            mesh,
+            baseRadius: spec.radius,
+            baseZ: spec.z,
+            baseRotX: spec.rx,
+            baseRotY: spec.ry,
+            baseRotZ: spec.rz,
+          });
+        });
+
+        scene.add(irisGroup);
+
+        const getHeroLayout = () => {
+          const sw = stage.clientWidth;
+          const sh = Math.max(1, stage.clientHeight);
+          const a = sw / sh;
+
+          if (sw >= 1041) {
+            return {
+              camZ: a < 1.38 ? 7.4 : 6.7,
+              heroX: a > 1.5 ? 1.32 : 0.98,
+              heroY: 0.18,
+              scale: a < 1.38 ? 0.90 : 0.98,
+              bgScale: a < 1.38 ? 0.95 : 1.08,
+            };
+          }
+          if (sw >= 640) {
+            return {
+              camZ: 7.6,
+              heroX: 0,
+              heroY: 0.92,
+              scale: 0.76,
+              bgScale: 0.88,
+            };
+          }
+          return {
+            camZ: 8.4,
+            heroX: 0,
+            heroY: 1.04,
+            scale: 0.64,
+            bgScale: 0.78,
+          };
+        };
+
+        let layout = getHeroLayout();
+        camera.position.z = layout.camZ;
+        irisGroup.scale.setScalar(0.24);
+        backdropPlane.scale.setScalar(layout.bgScale);
+
+        const resize = () => {
+          const nw = Math.max(2, stage.clientWidth);
+          const nh = Math.max(2, stage.clientHeight);
+          const ndpr = Math.min(window.devicePixelRatio || 1, 2);
+          renderer.setPixelRatio(ndpr);
+          renderer.setSize(nw, nh, false);
+
+          const pw = Math.round(nw * ndpr);
+          const ph = Math.round(nh * ndpr);
+          bgRT.setSize(pw, ph);
+          sharedUniforms.uResolution.value.set(pw, ph);
+
+          layout = getHeroLayout();
+          camera.aspect = nw / nh;
+          camera.position.z = layout.camZ;
+          camera.updateProjectionMatrix();
+          backdropPlane.scale.setScalar(layout.bgScale);
+        };
+
+        return {
+          renderer,
+          scene,
+          camera,
+          bgRT,
+          irisGroup,
+          blades,
+          backdropPlane,
+          backdropUniforms,
+          sharedUniforms,
+          getLayout: () => layout,
+          resize,
+          currentScale: 0.24,
+          baseRotZ: 0,
+          tiltX: 0,
+          tiltY: 0,
+        };
+      } catch (err) {
+        if (fallback) fallback.classList.add('is-active');
+        return null;
+      }
+    }
+
+    webgl = initHeroWebGL();
+
+    /* ------------------------------------------------------------
+       7. PRELOADER -> FULL HERO ZOOM-IN SEQUENCE (DECOUPLED FROM FETCH)
+       ------------------------------------------------------------ */
+    let hideLoaderTimer = null;
+    let showHeroTimer = null;
+
+    function startIntroSequence() {
+      clearTimeout(hideLoaderTimer);
+      clearTimeout(showHeroTimer);
+
+      const now = performance.now();
+      appState.phase = 'loading';
+      appState.loaderStart = now;
+      appState.sheenPulse = 0;
+      appState.irisPulse = 0;
+      appState.clickNudgeY = 0;
+
+      document.body.classList.remove('hero-ready');
+      loaderOverlay.style.display = 'flex';
+      loaderOverlay.style.opacity = '1';
+      loaderOverlay.style.pointerEvents = 'auto';
+      loaderHud.style.opacity = '1';
+      loaderHud.style.transform = 'translateY(0)';
+      loaderPercentEl.textContent = '000';
+      loaderBarEl.style.width = '0%';
+
+      if (webgl) {
+        webgl.currentScale = 0.24;
+        webgl.baseRotZ = 0;
+        webgl.irisGroup.scale.setScalar(0.24);
+        webgl.irisGroup.position.set(0, 0.14, 0);
+        webgl.backdropPlane.position.set(0, 0.14, -2.35);
+        webgl.backdropUniforms.uOpacity.value = 0.0;
+      }
+
+      if (window.scrollY > 12) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function enterZoomPhase(now) {
+      if (appState.phase !== 'loading') return;
+      appState.phase = 'zooming';
+      appState.zoomStart = now;
+      appState.sheenPulse = 0.75;
+      appState.irisPulse = 0.9;
+
+      loaderOverlay.style.pointerEvents = 'none';
+      loaderHud.style.opacity = '0';
+      loaderHud.style.transform = 'translateY(14px)';
+
+      showHeroTimer = setTimeout(() => {
+        document.body.classList.add('hero-ready');
+      }, 220);
+
+      hideLoaderTimer = setTimeout(() => {
+        if (appState.phase !== 'loading') {
+          loaderOverlay.style.opacity = '0';
+          loaderOverlay.style.display = 'none';
+        }
+      }, 680);
+    }
+
+    const skipLoaderNow = () => {
+      if (appState.phase === 'loading') {
+        loaderPercentEl.textContent = '100';
+        loaderBarEl.style.width = '100%';
+        enterZoomPhase(performance.now());
+      }
+    };
+
+    loaderOverlay.addEventListener('click', skipLoaderNow);
+    skipIntroBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      skipLoaderNow();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && appState.phase === 'loading') skipLoaderNow();
+    });
+
+    /* 重播入口已按需求移除，开屏仅在首次访问时播放 */
+
+    /* ------------------------------------------------------------
+       8. HEAVY DAMPED MOUSE INTERACTION + SHUTTER IRIS PULSE
+       ------------------------------------------------------------ */
+    heroSection.addEventListener('pointermove', (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      const nx = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const ny = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1;
+      const clampedX = Math.max(-1, Math.min(1, nx));
+      const clampedY = Math.max(-1, Math.min(1, ny));
+
+      const dx = clampedX - appState.prevNx;
+      appState.prevNx = clampedX;
+      appState.driftVelY = Math.max(-0.0028, Math.min(0.0028, appState.driftVelY + dx * 0.0036));
+
+      appState.nx = clampedX;
+      appState.ny = clampedY;
+      appState.pointerActive = true;
+    }, { passive: true });
+
+    heroSection.addEventListener('pointerleave', () => {
+      appState.pointerActive = false;
+    });
+
+    heroSection.addEventListener('pointerdown', (e) => {
+      if (e.target && e.target.closest && e.target.closest('a, button, #gratingStage')) return;
+      if (appState.phase === 'interactive') {
+        appState.sheenPulse = 1.0;
+        appState.irisPulse = 1.0;
+        appState.clickNudgeY = 0.0045;
+      }
+    });
+
+    /* ------------------------------------------------------------
+       9. MASTER TWO-PASS WEBGL RENDER LOOP (PAUSES OFFSCREEN)
+       ------------------------------------------------------------ */
+    let webglRafId = null;
+
+    function renderHeroWebGL(now) {
+      if (!appState.isHeroVisible) {
+        webglRafId = null;
+        return;
+      }
+
+      const t = now * 0.001;
+      const motion = prefersReducedMotion ? 0.15 : 1.0;
+
+      if (appState.phase === 'loading') {
+        const rawP = Math.min(1, (now - appState.loaderStart) / appState.loaderDuration);
+        const eased = 1 - Math.pow(1 - rawP, 2.25);
+        const pct = Math.min(100, Math.round(eased * 100));
+        loaderPercentEl.textContent = String(pct).padStart(3, '0');
+        loaderBarEl.style.width = `${(eased * 100).toFixed(1)}%`;
+
+        if (rawP >= 1) enterZoomPhase(now);
+      }
+
+      const targetNx = appState.pointerActive ? appState.nx : 0;
+      const targetNy = appState.pointerActive ? appState.ny : 0;
+      appState.smoothNx += (targetNx - appState.smoothNx) * 0.025;
+      appState.smoothNy += (targetNy - appState.smoothNy) * 0.025;
+
+      appState.driftVelY *= 0.92;
+      appState.clickNudgeY *= 0.94;
+      appState.sheenPulse *= 0.93;
+      appState.irisPulse *= 0.94;
+
+      if (webgl) {
+        const {
+          renderer,
+          scene,
+          camera,
+          bgRT,
+          irisGroup,
+          blades,
+          backdropPlane,
+          backdropUniforms,
+          sharedUniforms,
+          getLayout,
+        } = webgl;
+        const layout = getLayout();
+
+        backdropUniforms.uTime.value = t * motion;
+        backdropUniforms.uMouse.value.set(appState.smoothNx, appState.smoothNy);
+
+        if (appState.phase === 'loading') {
+          webgl.baseRotZ -= 0.013 * motion;
+          irisGroup.scale.setScalar(0.24);
+          irisGroup.position.set(0, 0.14, 0);
+          irisGroup.rotation.set(0.20, 0.14, webgl.baseRotZ);
+          backdropPlane.position.set(0, 0.14, -2.35);
+          backdropUniforms.uOpacity.value = 0.0;
+        } else if (appState.phase === 'zooming') {
+          const p = Math.min(1, (now - appState.zoomStart) / appState.zoomDuration);
+          const easeExpo = p === 1 ? 1 : 1 - Math.pow(2, -9 * p);
+
+          webgl.baseRotZ -= (0.0075 * (1 - easeExpo) + 0.0011 * easeExpo) * motion;
+          webgl.currentScale = 0.24 + (layout.scale - 0.24) * easeExpo;
+          irisGroup.scale.setScalar(webgl.currentScale);
+
+          const px = layout.heroX * easeExpo;
+          const py = 0.14 + (layout.heroY - 0.14) * easeExpo;
+          irisGroup.position.set(px, py, 0);
+          backdropPlane.position.set(px, py, -2.35);
+
+          backdropUniforms.uOpacity.value = Math.min(1.0, Math.max(0, (p - 0.15) / 0.75));
+
+          irisGroup.rotation.set(
+            0.20 * (1 - easeExpo) + 0.08 * easeExpo,
+            0.14 * (1 - easeExpo),
+            webgl.baseRotZ
+          );
+
+          if (p >= 1) {
+            appState.phase = 'interactive';
+            webgl.tiltX = 0.08;
+            webgl.tiltY = 0;
+            backdropUniforms.uOpacity.value = 1.0;
+          }
+        } else {
+          webgl.currentScale += (layout.scale - webgl.currentScale) * 0.045;
+          irisGroup.scale.setScalar(webgl.currentScale);
+
+          webgl.baseRotZ -= (0.0010 * motion) + appState.driftVelY + appState.clickNudgeY;
+
+          const clampedTiltX = Math.max(-0.30, Math.min(0.30, appState.smoothNy * 0.26));
+          const clampedTiltY = Math.max(-0.30, Math.min(0.30, appState.smoothNx * 0.28));
+
+          webgl.tiltX += (0.06 + Math.cos(t * 0.34) * 0.04 * motion + clampedTiltX - webgl.tiltX) * 0.025;
+          webgl.tiltY += (clampedTiltY - webgl.tiltY) * 0.025;
+
+          irisGroup.rotation.set(webgl.tiltX, webgl.tiltY, webgl.baseRotZ);
+
+          const targetX = layout.heroX + appState.smoothNx * 0.10;
+          const targetY = layout.heroY + Math.sin(t * 0.50) * 0.045 * motion - appState.smoothNy * 0.06;
+          irisGroup.position.x += (targetX - irisGroup.position.x) * 0.032;
+          irisGroup.position.y += (targetY - irisGroup.position.y) * 0.032;
+
+          backdropPlane.position.x += (layout.heroX - appState.smoothNx * 0.05 - backdropPlane.position.x) * 0.035;
+          backdropPlane.position.y += (layout.heroY + appState.smoothNy * 0.04 - backdropPlane.position.y) * 0.035;
+          backdropUniforms.uOpacity.value += (1.0 - backdropUniforms.uOpacity.value) * 0.06;
+        }
+
+        const breath = Math.max(0, Math.sin(t * 0.62) * 0.032 * motion) + appState.irisPulse * 0.13;
+        for (let i = 0; i < blades.length; i++) {
+          const b = blades[i];
+          b.mesh.position.x = b.baseRadius + breath;
+          b.mesh.position.z = b.baseZ;
+          b.mesh.rotation.x = b.baseRotX + appState.smoothNy * 0.16 + appState.irisPulse * 0.18;
+          b.mesh.rotation.y = b.baseRotY + appState.smoothNx * 0.16;
+          b.mesh.rotation.z = b.baseRotZ + breath * 0.35;
+        }
+
+        sharedUniforms.uMouse.value.set(appState.smoothNx, appState.smoothNy);
+        sharedUniforms.uPulse.value = appState.sheenPulse;
+
+        irisGroup.visible = false;
+        renderer.setRenderTarget(bgRT);
+        renderer.render(scene, camera);
+
+        irisGroup.visible = true;
+        renderer.setRenderTarget(null);
+        renderer.render(scene, camera);
+      }
+
+      webglRafId = requestAnimationFrame(renderHeroWebGL);
+    }
+
+    function ensureWebGLLoop() {
+      if (!webglRafId && appState.isHeroVisible) {
+        webglRafId = requestAnimationFrame(renderHeroWebGL);
+      }
+    }
+
+    if ('IntersectionObserver' in window && heroSection) {
+      const heroObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          appState.isHeroVisible = Boolean(entry && entry.isIntersecting);
+          if (appState.isHeroVisible) {
+            ensureWebGLLoop();
+          } else if (webglRafId) {
+            cancelAnimationFrame(webglRafId);
+            webglRafId = null;
+          }
+        },
+        { threshold: 0.02 }
+      );
+      heroObserver.observe(heroSection);
+    }
+
+    /* ------------------------------------------------------------
+       10. MUSEUM-GRADE WEBGL FLUTED-GLASS LENTICULAR WORDMARK
+           Zero u_time oscillation; slow viscous damping; sleeps when idle
+       ------------------------------------------------------------ */
+    function initLenticularWordmark(initialText) {
+      const stage = document.getElementById('gratingStage');
+      const canvas = document.getElementById('gratingCanvas');
+      if (!stage || !canvas) return null;
+
+      let currentText = String(initialText || 'ZHOU SHENGHUI').toUpperCase();
+
+      function createWordmarkBitmap(width, height, dpr) {
+        const off = document.createElement('canvas');
+        off.width = Math.max(2, Math.round(width * dpr));
+        off.height = Math.max(2, Math.round(height * dpr));
+        const ctx = off.getContext('2d');
+        if (!ctx) return off;
+
+        ctx.clearRect(0, 0, off.width, off.height);
+        ctx.fillStyle = '#F4F4F6';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let fontSize = Math.round(off.height * 0.78);
+        const targetW = off.width * 0.96;
+        ctx.font = `800 ${fontSize}px "Inter", "Noto Sans SC", sans-serif`;
+        const measured = ctx.measureText(currentText).width;
+        if (measured > targetW && measured > 0) {
+          fontSize = Math.floor(fontSize * (targetW / measured));
+        }
+        ctx.font = `800 ${fontSize}px "Inter", "Noto Sans SC", sans-serif`;
+        ctx.fillText(currentText, off.width * 0.5, off.height * 0.53);
+        return off;
+      }
+
+      const gl = canvas.getContext('webgl', {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: false,
+      });
+
+      if (!gl) {
+        const draw2D = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(2, stage.clientWidth);
+          const h = Math.max(2, stage.clientHeight);
+          const bmp = createWordmarkBitmap(w, h, dpr);
+          canvas.width = bmp.width;
+          canvas.height = bmp.height;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(bmp, 0, 0);
+          }
+        };
+        draw2D();
+        return {
+          resize: draw2D,
+          setText: (txt) => {
+            const next = String(txt || 'ZHOU SHENGHUI').toUpperCase();
+            if (next !== currentText) {
+              currentText = next;
+              draw2D();
+            }
+          },
+        };
+      }
+
+      const vsSrc = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const fsSrc = `
+        precision highp float;
+
+        uniform sampler2D uTex;
+        uniform vec2 uPointer;
+        uniform float uHover;
+        uniform float uVel;
+        uniform float uCols;
+
+        varying vec2 vUv;
+
+        void main() {
+          float cell = fract(vUv.x * uCols) * 2.0 - 1.0;
+
+          float dx = vUv.x - uPointer.x;
+          float dy = vUv.y - uPointer.y;
+          float focus = exp(-dx * dx * 16.0) * (0.60 + 0.40 * exp(-dy * dy * 3.8)) * uHover;
+
+          float lens = sin(cell * 1.5707963);
+          float shiftX = (lens * 0.0095 + uVel * 0.14) * focus;
+          float shiftY = (cell * 0.022 * (uPointer.y - 0.5)) * focus;
+
+          float disp = (0.0036 + abs(uVel) * 0.042) * focus;
+
+          vec2 baseUv = vec2(vUv.x + shiftX, vUv.y + shiftY);
+          float aR = texture2D(uTex, clamp(baseUv + vec2(disp, 0.0),  0.001, 0.999)).a;
+          float aG = texture2D(uTex, clamp(baseUv,                    0.001, 0.999)).a;
+          float aB = texture2D(uTex, clamp(baseUv - vec2(disp, 0.0),  0.001, 0.999)).a;
+
+          vec3 col = vec3(
+            aR * (0.96 + 0.04 * focus),
+            aG * (0.96 + 0.02 * focus),
+            aB * (0.97 + 0.03 * focus)
+          );
+
+          float warmEdge = max(0.0, aR - aB) * focus;
+          float coolEdge = max(0.0, aB - aR) * focus;
+          col += vec3(0.95, 0.56, 0.22) * warmEdge * 0.85;
+          col += vec3(0.14, 0.78, 1.00) * coolEdge * 0.88;
+
+          float ridge = pow(max(0.0, 1.0 - abs(cell)), 6.0) * focus;
+          float maxAlpha = max(aR, max(aG, aB));
+          col += vec3(0.85, 0.92, 1.00) * ridge * maxAlpha * 0.18;
+
+          gl_FragColor = vec4(col, maxAlpha);
+        }
+      `;
+
+      function compile(type, src) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, src);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(shader) || 'Shader compile error');
+        }
+        return shader;
+      }
+
+      const program = gl.createProgram();
+      gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(program);
+      gl.useProgram(program);
+
+      const quad = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+      const aPos = gl.getAttribLocation(program, 'aPos');
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+      const uTex = gl.getUniformLocation(program, 'uTex');
+      const uPointer = gl.getUniformLocation(program, 'uPointer');
+      const uHover = gl.getUniformLocation(program, 'uHover');
+      const uVel = gl.getUniformLocation(program, 'uVel');
+      const uCols = gl.getUniformLocation(program, 'uCols');
+
+      const gState = {
+        targetX: 0.5,
+        targetY: 0.5,
+        smoothX: 0.5,
+        smoothY: 0.5,
+        lastX: 0.5,
+        targetHover: 0,
+        smoothHover: 0,
+        vel: 0,
+        cols: 64,
+        rafId: null,
+      };
+
+      const renderFrame = () => {
+        gState.smoothX += (gState.targetX - gState.smoothX) * 0.032;
+        gState.smoothY += (gState.targetY - gState.smoothY) * 0.032;
+        gState.smoothHover += (gState.targetHover - gState.smoothHover) * 0.028;
+        gState.vel *= 0.91;
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(program);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(uTex, 0);
+        gl.uniform2f(uPointer, gState.smoothX, gState.smoothY);
+        gl.uniform1f(uHover, gState.smoothHover);
+        gl.uniform1f(uVel, gState.vel);
+        gl.uniform1f(uCols, gState.cols);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        const dx = Math.abs(gState.targetX - gState.smoothX);
+        const dy = Math.abs(gState.targetY - gState.smoothY);
+        const dh = Math.abs(gState.targetHover - gState.smoothHover);
+        const dv = Math.abs(gState.vel);
+
+        if (dx > 0.00025 || dy > 0.00025 || dh > 0.0004 || dv > 0.0002) {
+          gState.rafId = requestAnimationFrame(renderFrame);
+        } else {
+          gState.smoothX = gState.targetX;
+          gState.smoothY = gState.targetY;
+          gState.smoothHover = gState.targetHover;
+          gState.vel = 0;
+          gState.rafId = null;
+        }
+      };
+
+      const wake = () => {
+        if (!gState.rafId) gState.rafId = requestAnimationFrame(renderFrame);
+      };
+
+      const uploadTexture = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(2, stage.clientWidth);
+        const h = Math.max(2, stage.clientHeight);
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        gState.cols = w < 640 ? 40 : 64;
+
+        const bmp = createWordmarkBitmap(w, h, dpr);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
+        renderFrame();
+      };
+
+      stage.addEventListener(
+        'pointerenter',
+        (e) => {
+          if (prefersReducedMotion) return;
+          const rect = stage.getBoundingClientRect();
+          const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+          gState.targetX = nx;
+          gState.targetY = ny;
+          gState.lastX = nx;
+          gState.targetHover = 1;
+          wake();
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener(
+        'pointermove',
+        (e) => {
+          if (prefersReducedMotion) return;
+          const rect = stage.getBoundingClientRect();
+          const nx = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+          const ny = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+          const stepX = nx - gState.lastX;
+          gState.lastX = nx;
+          gState.targetX = nx;
+          gState.targetY = ny;
+          gState.targetHover = 1;
+          gState.vel = Math.max(-0.08, Math.min(0.08, gState.vel + stepX * 0.42));
+          wake();
+        },
+        { passive: true }
+      );
+
+      stage.addEventListener('pointerleave', () => {
+        gState.targetHover = 0;
+        wake();
+      });
+
+      uploadTexture();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(uploadTexture).catch(() => {});
+      }
+
+      return {
+        resize: uploadTexture,
+        setText: (txt) => {
+          const next = String(txt || 'ZHOU SHENGHUI').toUpperCase();
+          if (next !== currentText) {
+            currentText = next;
+            uploadTexture();
+          }
+        },
+      };
+    }
+
+    const grating = initLenticularWordmark(SITE_CONFIG.english || 'ZHOU SHENGHUI');
+
+    /* ------------------------------------------------------------
+       11. DYNAMIC SITE CONTENT RENDERER (100% /admin CMS COMPATIBLE)
+       ------------------------------------------------------------ */
+    const toastEl = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      if (!toastEl) return;
+      clearTimeout(toastTimer);
+      toastEl.textContent = message;
+      toastEl.classList.add('is-shown');
+      toastTimer = setTimeout(() => toastEl.classList.remove('is-shown'), 2200);
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (err) {
+        // Fallback below
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (err) {
+        ok = false;
+      }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function renderSiteConfig(cfg) {
+      const name = cfg.name || '周生辉';
+      const english = String(cfg.english || 'ZHOU SHENGHUI').toUpperCase();
+
+      document.title = `${name} · ${cfg.tagline || '视频拍摄剪辑作品集'}`;
+
+      const navName = document.getElementById('navName');
+      const navSub = document.getElementById('navSub');
+      const heroName = document.getElementById('heroName');
+      const heroStatus = document.getElementById('heroStatus');
+      const heroIntro = document.getElementById('heroIntro');
+      const aboutIntro = document.getElementById('aboutIntro');
+      const footName = document.getElementById('footName');
+
+      if (navName) navName.textContent = name;
+      if (navSub) navSub.textContent = cfg.tagline || '';
+      if (heroName) heroName.textContent = name;
+      if (heroStatus) heroStatus.textContent = cfg.status || '';
+      if (heroIntro) heroIntro.textContent = cfg.intro || '';
+      if (aboutIntro) aboutIntro.textContent = cfg.intro || '';
+      if (loaderEnEl) loaderEnEl.textContent = `${english} · LOADING`;
+      if (footName) footName.textContent = `© ${new Date().getFullYear()} ${name} · ${english}`;
+      if (grating) grating.setText(english);
+
+      // Hero Stats
+      const statsEl = document.getElementById('heroStats');
+      if (statsEl) {
+        statsEl.innerHTML = (cfg.stats || [])
+          .map((s) => `<li><b>${esc(s.k)}</b><span>${esc(s.v)}</span></li>`)
+          .join('');
+      }
+
+      // Secondary CTA: Safe resume download or Contact anchor
+      const ctaSecondary = document.getElementById('ctaSecondary');
+      if (ctaSecondary) {
+        const safeResume = safeUrl(cfg.resume);
+        if (safeResume) {
+          ctaSecondary.href = safeResume;
+          ctaSecondary.textContent = '下载简历';
+          ctaSecondary.target = '_blank';
+          ctaSecondary.rel = 'noopener noreferrer';
+        } else {
+          ctaSecondary.href = '#contact';
+          ctaSecondary.textContent = '联系方式';
+          ctaSecondary.removeAttribute('target');
+          ctaSecondary.removeAttribute('rel');
+        }
+      }
+
+      // Job Targets, Skills & Gear
+      const jobEl = document.getElementById('jobTarget');
+      if (jobEl) {
+        jobEl.innerHTML = (cfg.jobTarget || [])
+          .map((s) => `<li class="tag-item tag-item--highlight">${esc(s)}</li>`)
+          .join('');
+      }
+
+      const skillsEl = document.getElementById('skills');
+      if (skillsEl) {
+        skillsEl.innerHTML = (cfg.skills || [])
+          .map((s) => `<li class="tag-item">${esc(s)}</li>`)
+          .join('');
+      }
+
+      const gearBlock = document.getElementById('gearBlock');
+      const gearEl = document.getElementById('gear');
+      const gearList = Array.isArray(cfg.gear) ? cfg.gear.filter(Boolean) : [];
+      if (gearBlock && gearEl) {
+        if (gearList.length) {
+          gearBlock.classList.remove('is-hidden');
+          gearEl.innerHTML = gearList.map((s) => `<li class="tag-item">${esc(s)}</li>`).join('');
+        } else {
+          gearBlock.classList.add('is-hidden');
+          gearEl.innerHTML = '';
+        }
+      }
+
+      // Experience Timeline
+      const expEl = document.getElementById('experience');
+      if (expEl) {
+        expEl.innerHTML = (cfg.experience || [])
+          .map(
+            (e) => `
+            <article class="timeline-row">
+              <div class="timeline-period mono">${esc(e.period || '')}</div>
+              <div>
+                <h4 class="timeline-company">${esc(e.company || '')}</h4>
+                <p class="timeline-role mono">${esc(e.role || '')}</p>
+                <p class="timeline-desc">${esc(e.desc || '')}</p>
+              </div>
+            </article>
+          `
+          )
+          .join('');
+      }
+
+      // Contact Description
+      const contactDesc = document.getElementById('contactDesc');
+      if (contactDesc) {
+        const jobStr = (cfg.jobTarget || []).join(' / ');
+        const avail = cfg.availability || '可随时到岗';
+        contactDesc.textContent = jobStr
+          ? `目前在看 ${jobStr} 方向的岗位，${avail}。欢迎联系获取完整成片链接与简历，也接受商业 TVC 及远程合作。`
+          : `目前正在看新机会，${avail}。有合适的职位或商业拍摄合作欢迎联系。`;
+      }
+
+      // Privacy-Safe Contact Cards (Masked phone/wechat + One-click Copy)
+      const contactList = document.getElementById('contactList');
+      if (contactList) {
+        contactList.innerHTML = '';
+
+        const addCopyCard = (label, displayVal, copyVal, btnText, toastLabel) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'contact-card';
+          btn.innerHTML = `
+            <div>
+              <span class="contact-card__label mono">${esc(label)}</span>
+              <span class="contact-card__val">${esc(displayVal)}</span>
+            </div>
+            <span class="contact-card__btn mono">${esc(btnText)}</span>
+          `;
+          btn.addEventListener('click', async () => {
+            const ok = await copyToClipboard(copyVal);
+            showToast(ok ? `已复制${toastLabel}：${copyVal}` : `${toastLabel}：${copyVal}`);
+          });
+          contactList.appendChild(btn);
+        };
+
+        if (cfg.email) {
+          addCopyCard('EMAIL · 邮箱', cfg.email, cfg.email, '复制邮箱', '邮箱');
+        }
+        if (cfg.wechat) {
+          addCopyCard('WECHAT · 微信', maskDigits(cfg.wechat), cfg.wechat, '点击复制微信', '微信号');
+        }
+        if (cfg.phone && cfg.phone !== cfg.wechat) {
+          addCopyCard('PHONE · 电话', maskDigits(cfg.phone), cfg.phone, '点击复制号码', '手机号');
+        }
+        if (cfg.city) {
+          const loc = document.createElement('div');
+          loc.className = 'contact-card';
+          loc.innerHTML = `
+            <div>
+              <span class="contact-card__label mono">LOCATION · 所在地</span>
+              <span class="contact-card__val">${esc(cfg.city)} · ${esc(cfg.availability || '可随时到岗')} / 支持远程</span>
+            </div>
+            <span class="contact-card__btn mono">GMT+8</span>
+          `;
+          contactList.appendChild(loc);
+        }
+
+        const safeQr = safeUrl(cfg.wechatQr);
+        if (safeQr) {
+          const qrCard = document.createElement('div');
+          qrCard.className = 'qr-card';
+          const img = document.createElement('img');
+          img.src = safeQr;
+          img.alt = '微信二维码';
+          img.loading = 'lazy';
+          const textWrap = document.createElement('div');
+          textWrap.innerHTML = `
+            <p class="qr-card__title">微信扫码联系</p>
+            <p class="qr-card__hint">长按或使用微信扫一扫添加好友，沟通合作细节。</p>
+          `;
+          qrCard.appendChild(img);
+          qrCard.appendChild(textWrap);
+          contactList.appendChild(qrCard);
+        }
+      }
+    }
+
+    /* ------------------------------------------------------------
+       12. CLIENTS STRIP & PARTITIONED 16:9 / 9:16 WORKS GALLERY
+       ------------------------------------------------------------ */
+    const clientsListEl = document.getElementById('clientsList');
+    const workFiltersEl = document.getElementById('workFilters');
+    const worksEmptyEl = document.getElementById('worksEmpty');
+    const groupLandscape = document.getElementById('groupLandscape');
+    const gridLandscape = document.getElementById('gridLandscape');
+    const groupVertical = document.getElementById('groupVertical');
+    const gridVertical = document.getElementById('gridVertical');
+
+    const CLIENT_EN_PREFIX = {
+      华为: 'HUAWEI',
+      京东: 'JD',
+    };
+
+    let activeWorkCategory = '全部';
+
+    function renderClientsStrip(list) {
+      if (!clientsListEl) return;
+      const seen = new Set();
+      const names = [];
+      (list || []).forEach((w) => {
+        const c = String(w.client || '').trim();
+        if (c && c !== '品牌定制' && !seen.has(c)) {
+          seen.add(c);
+          names.push(c);
+        }
+      });
+      const finalList = names.length ? names : ['华为', '京东', '巴奴', '今麦郎', '十七光年', '徐小米'];
+      clientsListEl.innerHTML = finalList
+        .map((c) => {
+          const en = CLIENT_EN_PREFIX[c];
+          return `<li>${en ? `<span class="clients-en mono">${esc(en)}</span>` : ''}${esc(c)}</li>`;
+        })
+        .join('');
+    }
+
+    function createWorkCardElement(w, idx, displayOrder) {
+      const safePoster = safeUrl(w.poster);
+      const safePreview = canHover ? safeUrl(w.preview) : '';
+      const idxStr = String(displayOrder + 1).padStart(2, '0');
+      const frameClass = w.vertical ? 'work-card__frame--tall' : 'work-card__frame--wide';
+
+      const card = document.createElement('article');
+      card.className = 'work-card';
+      card.tabIndex = 0;
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `查看作品 ${w.title || ''}`);
+
+      const frame = document.createElement('div');
+      frame.className = `work-card__frame ${frameClass}`;
+
+      if (safePoster) {
+        const img = document.createElement('img');
+        img.className = 'work-card__poster';
+        img.src = safePoster;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          img.remove();
+          const sc = frame.querySelector('.work-card__scrim');
+          if (sc) sc.remove();
+          if (!frame.querySelector('.work-card__grid')) {
+            const g = document.createElement('div');
+            g.className = 'work-card__grid';
+            frame.prepend(g);
+          }
+        });
+        frame.appendChild(img);
+
+        const scrim = document.createElement('div');
+        scrim.className = 'work-card__scrim';
+        frame.appendChild(scrim);
+      } else {
+        const gridBg = document.createElement('div');
+        gridBg.className = 'work-card__grid';
+        frame.appendChild(gridBg);
+      }
+
+      let previewVideo = null;
+      if (safePreview) {
+        previewVideo = document.createElement('video');
+        previewVideo.className = 'work-card__preview';
+        previewVideo.src = safePreview;
+        previewVideo.muted = true;
+        previewVideo.loop = true;
+        previewVideo.playsInline = true;
+        previewVideo.preload = 'none';
+        previewVideo.setAttribute('muted', '');
+        previewVideo.setAttribute('playsinline', '');
+        frame.appendChild(previewVideo);
+      }
+
+      frame.insertAdjacentHTML(
+        'beforeend',
+        `
+        <div class="work-card__spot"></div>
+        <span class="tick tick--tl"></span>
+        <span class="tick tick--tr"></span>
+        <span class="tick tick--bl"></span>
+        <span class="tick tick--br"></span>
+
+        <div class="work-card__top mono">
+          <span class="work-card__idx">${esc(idxStr)}</span>
+        </div>
+
+        <div class="work-card__bottom mono">
+          <span>${esc(w.year || '')}</span>
+          <span>REC · 24FPS</span>
+        </div>
+
+        <div class="work-card__play-wrap">
+          <span class="work-card__play-pill dark-glass mono">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+              <path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z" />
+            </svg>
+            <span>PLAY</span>
+          </span>
+        </div>
+      `
+      );
+
+      card.appendChild(frame);
+
+      const meta = document.createElement('div');
+      meta.className = 'work-card__meta';
+      meta.innerHTML = `
+        <h4 class="work-card__name">${esc(w.title || '')}</h4>
+        <span class="work-card__role mono">${esc([w.year, w.role].filter(Boolean).join(' · '))}</span>
+      `;
+      card.appendChild(meta);
+
+      const sub = document.createElement('p');
+      sub.className = 'work-card__sub';
+      sub.textContent = [w.client, w.category].filter(Boolean).join(' · ');
+      card.appendChild(sub);
+
+      card.addEventListener(
+        'pointermove',
+        (e) => {
+          const r = frame.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          frame.style.setProperty('--mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+          frame.style.setProperty('--my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+        },
+        { passive: true }
+      );
+
+      if (previewVideo) {
+        card.addEventListener('pointerenter', () => {
+          previewVideo
+            .play()
+            .then(() => card.classList.add('is-playing-preview'))
+            .catch(() => {});
+        });
+        card.addEventListener('pointerleave', () => {
+          card.classList.remove('is-playing-preview');
+          previewVideo.pause();
+          previewVideo.currentTime = 0;
+        });
+      }
+
+      const open = () => openWorkModal(WORKS_DATA[idx], idxStr);
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          open();
+        }
+      });
+
+      return card;
+    }
+
+    /* 分类展示顺序（未列出的排在最后） */
+    const CAT_ORDER = ['TVC', '短剧', '采访', 'AI', '人设宣发', '信息流', '教程', '口播', 'Vlog'];
+    function catRank(c) {
+      const i = CAT_ORDER.indexOf(c);
+      return i < 0 ? 999 : i;
+    }
+
+    function renderFilterButtons(list) {
+      if (!workFiltersEl) return;
+      const cats = ['全部', ...new Set((list || []).map((w) => w.category).filter(Boolean))];
+      cats.sort((a, b) => {
+        if (a === '全部') return -1;
+        if (b === '全部') return 1;
+        return catRank(a) - catRank(b);
+      });
+      if (!cats.includes(activeWorkCategory)) activeWorkCategory = '全部';
+
+      workFiltersEl.innerHTML = cats
+        .map(
+          (cat) =>
+            `<button type="button" data-cat="${esc(cat)}" class="filter-btn ${cat === activeWorkCategory ? 'is-active' : ''}">${esc(cat)}</button>`
+        )
+        .join('');
+    }
+
+    /* ---------- 分类精选（首页概览：每类 4 条） ---------- */
+    const featuredEl = document.getElementById('featured');
+    const worksAllBar = document.getElementById('worksAllBar');
+    const worksAllTitle = document.getElementById('worksAllTitle');
+    const backToFeaturedBtn = document.getElementById('backToFeatured');
+
+    function renderFeatured() {
+      if (!featuredEl) return;
+      const list = Array.isArray(WORKS_DATA) ? WORKS_DATA : [];
+      const order = [];
+      const map = new Map();
+      list.forEach((w, i) => {
+        const c = w.category || '其他';
+        if (!map.has(c)) {
+          map.set(c, []);
+          order.push(c);
+        }
+        map.get(c).push({ w, i });
+      });
+
+      featuredEl.innerHTML = '';
+      order.sort((a, b) => catRank(a) - catRank(b));
+      order.forEach((cat) => {
+        const all = map.get(cat);
+        const show = [...all]
+          .sort((x, y) => (x.w.featured || 999) - (y.w.featured || 999))
+          .slice(0, 4);
+
+        const g = document.createElement('div');
+        g.className = 'fgroup';
+
+        const head = document.createElement('div');
+        head.className = 'fhead';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = cat;
+        const cnt = document.createElement('span');
+        cnt.className = 'fcount';
+        cnt.textContent = all.length + ' 条';
+        h3.appendChild(cnt);
+
+        const btn = document.createElement('button');
+        btn.className = 'fmore';
+        btn.type = 'button';
+        btn.textContent = '查看全部 ' + all.length + ' 条 →';
+        btn.addEventListener('click', () => showAllCategory(cat));
+
+        head.appendChild(h3);
+        head.appendChild(btn);
+
+        const grid = document.createElement('div');
+        grid.className = 'fgrid';
+        show.forEach(({ w, i }, k) => {
+          grid.appendChild(createWorkCardElement(w, i, k));
+        });
+
+        g.appendChild(head);
+        g.appendChild(grid);
+        featuredEl.appendChild(g);
+      });
+    }
+
+    function showAllCategory(cat) {
+      if (featuredEl) featuredEl.style.display = 'none';
+      if (worksAllBar) worksAllBar.style.display = 'flex';
+      if (worksAllTitle) worksAllTitle.textContent = cat;
+      activeWorkCategory = cat;
+      renderFilterButtons(WORKS_DATA);
+      renderWorksGrid();
+      const sec = document.getElementById('works');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showFeatured() {
+      if (featuredEl) featuredEl.style.display = 'block';
+      if (worksAllBar) worksAllBar.style.display = 'none';
+      if (groupLandscape) groupLandscape.classList.add('is-hidden');
+      if (groupVertical) groupVertical.classList.add('is-hidden');
+      activeWorkCategory = '全部';
+      const sec = document.getElementById('works');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    if (backToFeaturedBtn) backToFeaturedBtn.addEventListener('click', showFeatured);
+
+    function renderWorksGrid() {
+      const list = Array.isArray(WORKS_DATA) ? WORKS_DATA : [];
+      if (!list.length) {
+        if (worksEmptyEl) worksEmptyEl.style.display = 'block';
+        if (groupLandscape) groupLandscape.classList.add('is-hidden');
+        if (groupVertical) groupVertical.classList.add('is-hidden');
+        updateScrollProgress();
+        return;
+      }
+
+      if (worksEmptyEl) worksEmptyEl.style.display = 'none';
+
+      const indexed = list
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => activeWorkCategory === '全部' || item.category === activeWorkCategory);
+
+      const landscapeItems = indexed.filter(({ item }) => !item.vertical);
+      const verticalItems = indexed.filter(({ item }) => item.vertical);
+
+      if (gridLandscape && groupLandscape) {
+        gridLandscape.innerHTML = '';
+        landscapeItems.forEach(({ item, idx }, i) => {
+          gridLandscape.appendChild(createWorkCardElement(item, idx, i));
+        });
+        groupLandscape.classList.toggle('is-hidden', landscapeItems.length === 0);
+      }
+
+      if (gridVertical && groupVertical) {
+        gridVertical.innerHTML = '';
+        verticalItems.forEach(({ item, idx }, i) => {
+          gridVertical.appendChild(createWorkCardElement(item, idx, landscapeItems.length + i));
+        });
+        groupVertical.classList.toggle('is-hidden', verticalItems.length === 0);
+      }
+
+      updateScrollProgress();
+    }
+
+    function setWorksData(list) {
+      WORKS_DATA = Array.isArray(list) ? list : [];
+      renderClientsStrip(WORKS_DATA);
+      renderFilterButtons(WORKS_DATA);
+      renderFeatured();
+      renderWorksGrid();
+      // 初始只显示分类精选，完整网格收起来
+      if (featuredEl) featuredEl.style.display = 'block';
+      if (worksAllBar) worksAllBar.style.display = 'none';
+      if (groupLandscape) groupLandscape.classList.add('is-hidden');
+      if (groupVertical) groupVertical.classList.add('is-hidden');
+    }
+
+    if (workFiltersEl) {
+      workFiltersEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cat]');
+        if (!btn) return;
+        activeWorkCategory = btn.dataset.cat || '全部';
+        workFiltersEl.querySelectorAll('button[data-cat]').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        // 点筛选时切到完整网格视图
+        if (featuredEl) featuredEl.style.display = 'none';
+        if (worksAllBar) worksAllBar.style.display = 'flex';
+        if (worksAllTitle) worksAllTitle.textContent = activeWorkCategory === '全部' ? '全部作品' : activeWorkCategory;
+        renderWorksGrid();
+      });
+    }
+
+    /* ------------------------------------------------------------
+       13. DARK FROSTED-GLASS LIGHTBOX MODAL (BILIBILI / MP4 / SAFE DL)
+       ------------------------------------------------------------ */
+    const workModal = document.getElementById('workModal');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const modalStage = document.getElementById('modalStage');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMeta = document.getElementById('modalMeta');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalActions = document.getElementById('modalActions');
+    let modalCloseTimer = null;
+
+    function openWorkModal(work, idxStr = '01') {
+      if (!workModal || !work) return;
+      clearTimeout(modalCloseTimer);
+
+      if (modalStage) {
+        modalStage.classList.toggle('modal-stage--tall', Boolean(work.vertical));
+        modalStage.classList.toggle('modal-stage--wide', !work.vertical);
+        modalStage.innerHTML = '';
+
+        const bv = String(work.bilibili || '').trim();
+        const safeVideo = safeUrl(work.video);
+        const safePoster = safeUrl(work.poster);
+
+        if (bv) {
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(bv)}&page=1&high_quality=1&danmaku=0&autoplay=1`;
+          iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.setAttribute('scrolling', 'no');
+          iframe.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+          modalStage.appendChild(iframe);
+        } else if (safeVideo) {
+          const video = document.createElement('video');
+          video.src = safeVideo;
+          video.controls = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          if (safePoster) video.poster = safePoster;
+          modalStage.appendChild(video);
+        } else {
+          const placeholder = document.createElement('div');
+          placeholder.className = 'modal-placeholder';
+          placeholder.innerHTML = `
+            <div class="work-card__grid"></div>
+            <span class="tick tick--tl"></span>
+            <span class="tick tick--tr"></span>
+            <span class="tick tick--bl"></span>
+            <span class="tick tick--br"></span>
+            <span class="mono" style="font-size:11px;letter-spacing:0.26em;color:var(--accent);position:relative;z-index:2;">
+              ${esc(idxStr)} · ${esc(work.category || 'WORK')}
+            </span>
+          `;
+          modalStage.appendChild(placeholder);
+        }
+      }
+
+      if (modalTitle) modalTitle.textContent = work.title || '';
+      if (modalMeta) modalMeta.textContent = [work.client, work.role, work.year].filter(Boolean).join(' · ');
+      if (modalDesc) modalDesc.textContent = work.desc || '';
+
+      if (modalActions) {
+        modalActions.innerHTML = '';
+        const safeDl = safeUrl(work.download);
+        if (safeDl) {
+          const a = document.createElement('a');
+          a.className = 'modal-dl mono';
+          a.href = safeDl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = '下载原片 ↗';
+          modalActions.appendChild(a);
+        }
+      }
+
+      workModal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      requestAnimationFrame(() => workModal.classList.add('is-visible'));
+    }
+
+    function closeWorkModal() {
+      if (!workModal || !workModal.classList.contains('is-open')) return;
+      workModal.classList.remove('is-visible');
+      document.body.style.overflow = '';
+      if (modalStage) modalStage.innerHTML = '';
+      modalCloseTimer = setTimeout(() => {
+        workModal.classList.remove('is-open');
+      }, 280);
+    }
+
+    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeWorkModal);
+    if (workModal) {
+      workModal.addEventListener('click', (e) => {
+        if (e.target === workModal) closeWorkModal();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && workModal && workModal.classList.contains('is-open')) {
+        closeWorkModal();
+      }
+    });
+
+    /* ------------------------------------------------------------
+       14. EVENT-DRIVEN SCROLL PROGRESS & SECTION REVEALS
+       ------------------------------------------------------------ */
+    const scrollProgressEl = document.getElementById('scrollProgress');
+    let scrollTicking = false;
+
+    function updateScrollProgress() {
+      scrollTicking = false;
+      if (!scrollProgressEl) return;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      scrollProgressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollProgress);
+        }
+      },
+      { passive: true }
+    );
+
+    if ('IntersectionObserver' in window) {
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: '0px 0px -6% 0px' }
+      );
+      document.querySelectorAll('.reveal-item').forEach((el) => revealObserver.observe(el));
+    } else {
+      document.querySelectorAll('.reveal-item').forEach((el) => el.classList.add('is-visible'));
+    }
+
+    /* ------------------------------------------------------------
+       15. ASYNC LOAD /admin CMS DATA (./data/*.json OR API_BASE)
+           Updates DOM silently without interrupting opening intro
+       ------------------------------------------------------------ */
+    async function syncRemoteCmsData() {
+      if (!/^https?:$/.test(window.location.protocol) || !window.location.hostname) return;
+
+      const apiBase = safeUrl(SITE_CONFIG.apiBase).replace(/\/+$/, '');
+      if (apiBase) {
+        try {
+          const r = await fetch(`${apiBase}/api/works`, { cache: 'no-store' });
+          if (r.ok) {
+            const d = await r.json();
+            if (d && Array.isArray(d.works) && d.works.length) setWorksData(d.works);
+          }
+        } catch (err) {
+          // Keep initial data
+        }
+        return;
+      }
+
+      const loadJson = async (path) => {
+        try {
+          const r = await fetch(path, { cache: 'no-store' });
+          return r.ok ? await r.json() : null;
+        } catch (err) {
+          return null;
+        }
+      };
+
+      const [site, works] = await Promise.all([
+        loadJson('./data/site.json'),
+        loadJson('./data/works.json'),
+      ]);
+
+      if (site && typeof site === 'object' && site.name) {
+        SITE_CONFIG = { ...SITE_CONFIG, ...site };
+        renderSiteConfig(SITE_CONFIG);
+      }
+      if (works && Array.isArray(works.works) && works.works.length) {
+        setWorksData(works.works);
+      }
+    }
+
+    /* ------------------------------------------------------------
+       16. RESPONSIVE RESIZE HANDLER & BOOTSTRAP
+       ------------------------------------------------------------ */
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (webgl) webgl.resize();
+        if (grating) grating.resize();
+        updateScrollProgress();
+      }, 90);
+    });
+
+    renderSiteConfig(SITE_CONFIG);
+    setWorksData(WORKS_DATA);
+    startIntroSequence();
+    ensureWebGLLoop();
+    updateScrollProgress();
+    syncRemoteCmsData();
+  </script>
+</body>
+</html>

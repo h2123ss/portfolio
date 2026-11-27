@@ -1,0 +1,8 @@
+.workbuddy/
+tools/
+cloudflare/
+node_modules/
+*.zip
+*.log
+.wbapp_*.genie
+.DS_Store
